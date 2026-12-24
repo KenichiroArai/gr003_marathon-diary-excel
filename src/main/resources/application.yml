@@ -1,0 +1,20 @@
+spring:
+  application:
+    name: gr003_marathon-diary-excel
+  messages:
+    basename: messages,messages-log
+    encoding: UTF-8
+    fallback-to-system-locale: false
+
+server:
+  port: 8080
+
+# Excel 内の不正なハイパーリンク関係 URI を読むときの POI ERROR を抑える
+logging:
+  level:
+    org.apache.poi.openxml4j.opc.PackageRelationshipCollection: "OFF"
+
+gr003:
+  diary:
+    root-dir: ${MARATHON_DIARY_ROOT_DIR:}
+    parallelism: 0

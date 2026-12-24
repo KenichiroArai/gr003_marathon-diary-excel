@@ -1,0 +1,7 @@
+LaunchTargetManager/org.eclipse.launchbar.core.launchTargetType.local,Local/arch=x86_64
+LaunchTargetManager/org.eclipse.launchbar.core.launchTargetType.local,Local/name=Local
+LaunchTargetManager/org.eclipse.launchbar.core.launchTargetType.local,Local/os=win32
+configDescList=org.eclipse.launchbar.core.descriptorType.default\:Tomcat10_Java17,org.eclipse.launchbar.core.descriptorType.default\:Tomcat10_Java21,org.eclipse.launchbar.core.descriptorType.default\:Tomcat11_Java25,org.eclipse.launchbar.core.descriptorType.default\:Tomcat8_Java8,org.eclipse.launchbar.core.descriptorType.default\:Tomcat9_Java11,org.eclipse.launchbar.core.descriptorType.default\:Tomcat9_Java17
+eclipse.preferences.version=1
+org.eclipse.launchbar.core.descriptorType.default\:Tomcat10_Java17/activeLaunchMode=run
+org.eclipse.launchbar.core.descriptorType.default\:Tomcat10_Java17/activeLaunchTarget=org.eclipse.launchbar.core.launchTargetType.local\:Local

@@ -30,6 +30,12 @@ replay_pid*
 # アプリケーションログ（kmg-fund の logback 設定で出力される）
 logs/
 
+# 日記データ（秘匿性のため Excel・CSV は管理しない）
+*.xls
+*.xlsx
+*.xlsm
+*.csv
+
 # ============================================================
 # IDE
 # ============================================================
@@ -37,6 +43,9 @@ logs/
 # Eclipse
 .factorypath
 bin/
+# ワークスペースの設定とサーバー定義（PC 固有のパスを含む）
+.metadata/
+Servers/
 
 # IntelliJ IDEA
 .idea/

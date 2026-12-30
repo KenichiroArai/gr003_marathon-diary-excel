@@ -9,9 +9,10 @@ Cursor / Codex / Claude Code など複数ツールで共通利用する。
 
 ## プロジェクト概要
 
-- **役割**: マラソン日記 Excel のフォーマットを判別し、最新形式へ揃える Web システムの REST API。Spring Boot が API と、同梱した mk003 の静的画面を配信する
+- **役割**: マラソン日記 Excel のフォーマットを判別し、最新形式へ揃え、一覧・検索・分析する Web システムの REST API。Spring Boot が API と、同梱した mk003 の静的画面を配信する
 - **構成**: 003 シリーズの 3 リポジトリ（gr003: バックエンド、mk003: 画面、kb003: 設計書・VBA）のうちのバックエンド
 - **GAV**: `kmg.gr.gr003` : `gr003_marathon-diary-excel`
+- **現在のバージョン**: `0.2.0`（`pom.xml` の `<version>`。3 リポジトリで揃える）。指定がなければ、新規の型・メンバーの `@since` と、変更した型の `@version` は `0.2.0` とする。既存の `@since 0.1.0` は変えない
 - **ルートパッケージ**: `kmg.gr.gr003.marathondiaryexcel`
 - **画面**: 兄弟ディレクトリの `../mk003_marathon-diary-excel_web-next`（`mvn package` でビルドして jar に同梱する）
 
@@ -38,7 +39,7 @@ src/main/java/kmg/gr/gr003/marathondiaryexcel/
   infrastructure/            # 共通（業務を知らない汎用ユーティリティ。全機能で共有）
     types/msg/               # メッセージの種類（Gr003GenMsgTypes、Gr003LogMsgTypes、Gr003ValMsgTypes）
     context/                 # メッセージリソース（KmgMessageSource を継承した MarathonDiaryExcelMessageSource）
-  diary/                     # 機能パッケージ（日記の Excel 全般。タイプ洗い出し、フォーマット揃え。新規機能も同じ 5 層に追加）
+  diary/                     # 機能パッケージ（日記の Excel 全般。タイプ洗い出し、フォーマット揃え、一覧・検索、分析。新規機能も同じ 5 層に追加）
     presentation/            # Web や REST API などの入出力層
       controller/            # REST コントローラ
       service/               # application に求めるサービス（実装は application）
@@ -79,7 +80,7 @@ src/test/java/kmg/gr/gr003/marathondiaryexcel/  # main と同じ構成
 
 ## パッケージ構成のルール
 
-- `kmg.gr.gr003.marathondiaryexcel` の直下に、共通の `infrastructure/` と機能パッケージ（日記関連は `diary` に集約する）を置く。画面・ユースケースの違いは、クラス名の接頭辞（`DiaryType*`、`DiaryFormat*`、将来の `DiaryFile*`、`DiaryAnalysis*`、`DiaryCheck*`）で分ける。コントローラは画面ごとに 1 つとし、画面名に合わせて命名する（例: フォーマット揃え画面は `DiaryFormatController`）。1 つの画面で複数のユースケースを扱うときは、コントローラは統合したまま、サービスをユースケースごとに分ける（例: `DiaryTypeService`、`DiaryFormatService`）。新しい画面を追加するときは、新しいコントローラを追加する。日記とは別の業務領域ができたときだけ、新しい機能パッケージを足す
+- `kmg.gr.gr003.marathondiaryexcel` の直下に、共通の `infrastructure/` と機能パッケージ（日記関連は `diary` に集約する）を置く。画面・ユースケースの違いは、クラス名の接頭辞（`DiaryType*`、`DiaryFormat*`、`DiaryRecord*`（日記一覧・検索）、`DiaryAnalysis*`（日記分析）、将来の `DiaryFile*`、`DiaryCheck*`）で分ける。コントローラは画面ごとに 1 つとし、画面名に合わせて命名する（例: フォーマット揃え画面は `DiaryFormatController`、日記一覧画面は `DiaryRecordController`、日記分析画面は `DiaryAnalysisController`）。1 つの画面で複数のユースケースを扱うときは、コントローラは統合したまま、サービスをユースケースごとに分ける（例: `DiaryTypeService`、`DiaryFormatService`）。新しい画面を追加するときは、新しいコントローラを追加する。日記とは別の業務領域ができたときだけ、新しい機能パッケージを足す
 - 各機能パッケージは次の 5 層で構成する（機能固有の `repository/` は機能パッケージ内に置く）
 
 | 層 | 役割 |
@@ -267,7 +268,7 @@ flowchart LR
 - 本番: mk003 の Next.js を静的エクスポート（`output: 'export'`）し、`mvn package` で mk003 の `out/` を `target/classes/static` にコピーして jar に同梱する
 - 開発: Next.js の開発サーバー（3000）から `/api/**` を Spring Boot（8080）に転送する（mk003 の `next.config.ts` の rewrites）。CORS 設定は不要
 - API のパスは `/api/{機能名}/...` とする（例: `/api/diary/types`）
-- mk003 の `src/marathonDiaryExcel/` 配下の機能フォルダ名は、API パス `/api/diary/<画面>` の画面名と対応させる（例: `marathonDiaryExcel/diaryFormat` と `/api/diary/format/...`）
+- mk003 の `src/marathonDiaryExcel/` 配下の機能フォルダ名は、API パス `/api/diary/<画面>` の画面名と対応させる（例: `marathonDiaryExcel/diaryFormat` と `/api/diary/format/...`、`marathonDiaryExcel/diaryRecord` と `/api/diary/records/...`、`marathonDiaryExcel/diaryAnalysis` と `/api/diary/analysis`）
 - API の形（リクエスト / レスポンスの JSON）を変えたら、mk003 の `model/` と kb003 の設計書もあわせて更新する
 - 静的エクスポートのため、Next.js のサーバー機能（API Routes、Server Actions、動的なサーバーサイドレンダリングなど）は使わない
 
@@ -281,7 +282,7 @@ mvn clean package
 mvn test -Dskip.frontend=true
 
 # 起動:
-java -jar target/gr003_marathon-diary-excel-0.1.0.jar
+java -jar target/gr003_marathon-diary-excel-0.2.0.jar
 
 # 画面の開発サーバー / lint（詳細は mk003 の AGENTS.md）:
 cd ../mk003_marathon-diary-excel_web-next && npm run dev
@@ -297,7 +298,7 @@ cd ../mk003_marathon-diary-excel_web-next && npm run lint
 - 「ファイル」→「インポート」→「Maven」→「既存 Maven プロジェクト」でリポジトリのルート（`pom.xml`）を読み込む
 - Java 25 に対応した Eclipse（2025-09 以降）を使い、JDK 25 をインストール済み JRE に登録して実行環境 `JavaSE-25` に割り当てる
 - Eclipse の設定（`.project`、`.classpath`、`.settings/`）は Git で管理している。手で編集せず、m2e が `pom.xml` から生成する内容に合わせる。`pom.xml` を変更したら「Maven」→「プロジェクトの更新」で反映し、差分が出たら確認してからあわせてコミットする
-- `bin/` と `.factorypath` は Git で管理しない
+- `bin/`、`.factorypath`、ワークスペースの `.metadata/`、サーバー定義の `Servers/` は Git で管理しない（PC 固有のパスを含むため）
 - 実行の構成は `launch/` に置く。実行の構成にシークレットやローカルのパスを書かない（`.env` か、Eclipse を起動した環境から引き継ぐ）
 - 初回は `launch/` の「marathon-diary-excel（mvn clean package）」を実行し、画面のビルド結果を `target/classes/static` に配置する（Eclipse の自動ビルドでは npm は実行されない）
 
@@ -308,6 +309,15 @@ cd ../mk003_marathon-diary-excel_web-next && npm run lint
 - 本ドキュメントのパッケージ構成ルール・コーディングルール・テストルール・Javadoc ルールに従う
 - `target/`（同梱した画面と、ビルド用の Node.js を含む）と `logs/` はビルド・実行の生成物であり、Git で管理しない
 - テストは実行環境（ローカルの `.env` やマラソン日記のフォルダの有無）に依存させない。ファイルが必要なテストは `@TempDir` に作る
+
+### 日記データの秘匿性
+
+- 日記データ（Excel・CSV のファイル、内容の文言、チケット番号、カテゴリ名などの値）と実際のデータフォルダのパスは、コード・テスト・ドキュメント・Git に入れない。`.gitignore` で `*.xls`、`*.xlsx`、`*.xlsm`、`*.csv`、`.env` を除外している
+- テストのフィクスチャとドキュメントの例には、架空の値（`カテゴリA`、`作業X　テスト内容`、`#0001` など）だけを使う。実データから値をコピーしない
+- 読み込んだ日記データのキャッシュはメモリ上だけに置き、ファイルに書き出さない
+- ログには件数・パス・処理時間だけを出し、行の中身（内容・カテゴリなど）は出さない
+- カテゴリなどの選択肢の値は、Excel の「リスト」シートから読む。コードにも設定ファイルにも持たない
+- Excel の列やデータ型の定義は列挙型（`DiaryRecordColumnTypes` など）、調整できる値は `application.yml` の `gr003.diary.record.*` に置き、ロジックに直書きしない
 
 ## Java のコーディングルール
 
@@ -923,6 +933,7 @@ public class SampleClass {
 - 画面のルール: [mk003 の AGENTS.md](https://github.com/KenichiroArai/mk003_marathon-diary-excel_web-next/blob/main/AGENTS.md)
 - 設計書: [kb003 の docs/design.md](https://github.com/KenichiroArai/kb003_marathon-diary-excel_doc/blob/main/docs/design.md)（ルールの正は AGENTS.md。設計を変えたら設計書も更新する）
 - 日記 Excel の判別と揃えの仕様: [kb003 の docs/diary-format-spec.md](https://github.com/KenichiroArai/kb003_marathon-diary-excel_doc/blob/main/docs/diary-format-spec.md)
+- 日記一覧・分析の仕様: [kb003 の docs/diary-record-spec.md](https://github.com/KenichiroArai/kb003_marathon-diary-excel_doc/blob/main/docs/diary-record-spec.md)
 
 ## 順守
 

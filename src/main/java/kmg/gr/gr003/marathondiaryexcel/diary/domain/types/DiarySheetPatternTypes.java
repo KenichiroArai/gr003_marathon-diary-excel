@@ -13,7 +13,7 @@ import kmg.core.infrastructure.cmn.KmgCmnTypes;
  *
  * @since 0.1.0
  *
- * @version 0.1.0
+ * @version 0.2.0
  */
 @SuppressWarnings("nls")
 public enum DiarySheetPatternTypes implements KmgCmnTypes<String> {
@@ -61,6 +61,14 @@ public enum DiarySheetPatternTypes implements KmgCmnTypes<String> {
      * @since 0.1.0
      */
     YEAR_IN_PATH("パスの年", "YearInPath", "パスから年を取る", "([0-9]{4})年"),
+
+    /**
+     * ファイル名から年月を取る
+     *
+     * @since 0.2.0
+     */
+    YEAR_MONTH_IN_FILE_NAME("ファイル名の年月", "YearMonthInFileName", "ファイル名から年月を取る（例: マラソン日記_2026年01月）",
+        "([0-9]{4})年([0-9]{1,2})月"),
 
     /* 定義：終了 */
     ;

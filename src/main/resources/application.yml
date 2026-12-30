@@ -18,3 +18,20 @@ gr003:
   diary:
     root-dir: ${MARATHON_DIARY_ROOT_DIR:}
     parallelism: 0
+    # 日記一覧・分析（列の定義は DiaryRecordColumnTypes、カテゴリなどの値は Excel の「リスト」シートから読む）
+    record:
+      # 年月の指定が無いときに読む月数（最新年月から遡る）
+      default-month-count: 1
+      # 1 回に読める最大の月数
+      max-month-count: 120
+      # 一覧の 1 ページの既定件数と上限
+      page-size: 100
+      max-page-size: 1000
+      # 値ごと・作業名ごとの集計で表に出す上位件数（残りは「その他」にまとめる。「リスト」シートがある列は全件出す）
+      frequency-top-n: 20
+      # 値ごとの集計で円グラフにする最大の項目数（超えると横棒グラフ）。推移の系列数の上限にも使う
+      pie-max-slices: 8
+      # 分布の階級数
+      histogram-bin-count: 10
+      # 作業名ごとの集計で、内容から作業名を切り出す区切り文字（全角スペース）
+      topic-delimiter: "　"

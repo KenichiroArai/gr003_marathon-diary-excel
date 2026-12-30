@@ -1,7 +1,7 @@
 # gr003_marathon-diary-excel
 
-マラソン日記 Excel のフォーマットを判別し、最新形式へ揃える Web システムのバックエンド（Java）です。
-Spring Boot の REST API が、ローカルのマラソン日記 Excel を判別・バックアップ・書き換えします。本番では画面（mk003）の静的エクスポートを jar に同梱し、1 プロセスで画面と API を配信します。
+マラソン日記 Excel のフォーマットを判別し、最新形式へ揃え、一覧・検索・分析する Web システムのバックエンド（Java）です。
+Spring Boot の REST API が、ローカルのマラソン日記 Excel を判別・バックアップ・書き換えし、日記の行の検索と集計を返します。本番では画面（mk003）の静的エクスポートを jar に同梱し、1 プロセスで画面と API を配信します。
 
 ```text
 [本番]  Browser ──> gr003 Spring Boot :8080 ──> static/（mk003 の静的エクスポート）
@@ -41,13 +41,13 @@ Spring Boot の REST API が、ローカルのマラソン日記 Excel を判別
 2. `MARATHON_DIARY_ROOT_DIR` に、年フォルダ（`2006年` など）の親ディレクトリを書きます。
 
 ```text
-MARATHON_DIARY_ROOT_DIR=D:\SVN\日常作業\trunk\記録\マラソン日記
+MARATHON_DIARY_ROOT_DIR=D:\path\to\マラソン日記
 ```
 
-- `.env` は Git で管理しません。
+- `.env` は Git で管理しません。実際のパスは `.env` にだけ書き、README や `.env.example` には書きません。
 - 起動時にカレントディレクトリから親へ `.env` を探し、未設定のキーだけ system property へ載せます。
 - 配下を再帰的に走査し、`.xlsx` / `.xlsm` を対象にします（ルートの `管理.xlsx` は除外）。
-- 設定値は [`src/main/resources/application.yml`](src/main/resources/application.yml) の `gr003.diary.*`（`root-dir`、`parallelism`）です。
+- 設定値は [`src/main/resources/application.yml`](src/main/resources/application.yml) の `gr003.diary.*`（`root-dir`、`parallelism`）です。日記一覧・分析の設定（既定の月数、ページの件数、集計の上位件数など）は `gr003.diary.record.*` です。
 
 ## ビルド
 
@@ -59,7 +59,7 @@ mvn clean package
 mvn test -Dskip.frontend=true
 ```
 
-- 成果物: `target/gr003_marathon-diary-excel-0.1.0.jar`（実行可能 jar）
+- 成果物: `target/gr003_marathon-diary-excel-0.2.0.jar`（実行可能 jar）
 - カバレッジレポート: `target/site/jacoco/index.html`（`target/jacoco.exec` は Eclipse のカバレッジ表示と共有できます）
 
 ## 起動
@@ -67,7 +67,7 @@ mvn test -Dskip.frontend=true
 ### 本番構成（jar）
 
 ```bash
-java -jar target/gr003_marathon-diary-excel-0.1.0.jar
+java -jar target/gr003_marathon-diary-excel-0.2.0.jar
 ```
 
 `http://localhost:8080/` を開くと、トップ画面が表示されます。
@@ -96,8 +96,13 @@ java -jar target/gr003_marathon-diary-excel-0.1.0.jar
 | POST | `/api/diary/format/plan` | 最新タイプへ揃える予定を返す（dry-run。原本は書き換えない） |
 | POST | `/api/diary/format/backup` | 揃え前にルート一式をバックアップする |
 | POST | `/api/diary/format/apply` | 最新タイプへ Excel を揃えて原本へ適用する |
+| GET | `/api/diary/records/meta` | 一覧・分析の列定義、選べる年月、選択肢（「リスト」シート由来）、分析タイプを返す |
+| POST | `/api/diary/records/search` | 年月の範囲と条件で日記の行を検索し、ページ単位で返す（原本は書き換えない） |
+| POST | `/api/diary/analysis` | 検索条件に列と分析タイプを加えて集計し、グラフの種類と集計表を返す（原本は書き換えない） |
 
 揃えは原本への直接の書き込みのため、手順上のバックアップが必須です。判別のルール、基準ファイル（`baseline`）の決め方、応答の見方は kb003 の [docs/diary-format-spec.md](https://github.com/KenichiroArai/kb003_marathon-diary-excel_doc/blob/main/docs/diary-format-spec.md) を参照してください。
+
+一覧と分析は、年月の指定が無いときは最新の 1 か月分を読みます。読み込んだ内容はファイルごとにメモリへキャッシュし（ファイルには書き出しません）、更新日時が変わったファイルだけ読み直します。列、データ型、「リスト」シートの扱い、分析タイプとグラフの対応は kb003 の [docs/diary-record-spec.md](https://github.com/KenichiroArai/kb003_marathon-diary-excel_doc/blob/main/docs/diary-record-spec.md) を参照してください。
 
 ## Eclipse
 
@@ -126,7 +131,7 @@ pom.xml
 launch/                                   # Eclipse の実行の構成
 src/main/java/kmg/gr/gr003/marathondiaryexcel/
   MarathonDiaryExcelApplication.java
-  diary/                                  # 日記の Excel 全般（タイプ洗い出し、最新タイプへの揃え）
+  diary/                                  # 日記の Excel 全般（タイプ洗い出し、最新タイプへの揃え、一覧・検索、分析）
   infrastructure/                         # 共通（.env の読み込み、メッセージ）
 src/main/resources/
   application.yml

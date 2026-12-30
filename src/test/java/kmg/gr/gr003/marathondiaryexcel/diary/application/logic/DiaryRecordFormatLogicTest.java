@@ -46,9 +46,9 @@ public class DiaryRecordFormatLogicTest {
 
         /* 検証の実施 */
         Assertions.assertEquals("", testTarget.formatMinutes(null));
-        Assertions.assertEquals("0:05", testTarget.formatMinutes(Long.valueOf(5L)));
-        Assertions.assertEquals("25:30", testTarget.formatMinutes(Long.valueOf(1530L)));
-        Assertions.assertEquals("-1:15", testTarget.formatMinutes(Long.valueOf(-75L)));
+        Assertions.assertEquals("0:05", testTarget.formatMinutes(5L));
+        Assertions.assertEquals("25:30", testTarget.formatMinutes(1530L));
+        Assertions.assertEquals("-1:15", testTarget.formatMinutes(-75L));
 
     }
 
@@ -83,7 +83,7 @@ public class DiaryRecordFormatLogicTest {
         /* 準備 */
         final DiaryRecordFormatLogic testTarget = new DiaryRecordFormatLogic();
         final DiaryRecordModel       filled     = new DiaryRecordModel(LocalDate.of(2026, 1, 2), "a.xlsx", "2", 2,
-            Long.valueOf(7L), Long.valueOf(540L), null, Long.valueOf(30L), null, "カテゴリA", null, "作業X", null);
+            7L, 540L, null, 30L, null, "カテゴリA", null, "作業X", null);
 
         /* 検証の実施 */
         Assertions.assertEquals("2026-01-02", testTarget.formatValue(filled, DiaryRecordColumnTypes.DATE));

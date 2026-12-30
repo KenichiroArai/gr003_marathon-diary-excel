@@ -21,6 +21,7 @@ import kmg.gr.gr003.marathondiaryexcel.diary.application.model.DiaryTypeErrorMod
 import kmg.gr.gr003.marathondiaryexcel.diary.application.types.DiaryRecordColumnTypes;
 import kmg.gr.gr003.marathondiaryexcel.diary.presentation.dto.DiaryRecordColumnDto;
 import kmg.gr.gr003.marathondiaryexcel.diary.presentation.dto.DiaryRecordMetaResponse;
+import kmg.gr.gr003.marathondiaryexcel.diary.presentation.dto.DiaryRecordOptionDto;
 import kmg.gr.gr003.marathondiaryexcel.diary.presentation.dto.DiaryRecordSearchRequest;
 import kmg.gr.gr003.marathondiaryexcel.diary.presentation.dto.DiaryRecordSearchResponse;
 import kmg.gr.gr003.marathondiaryexcel.diary.presentation.model.DiaryRecordPropertiesModel;
@@ -40,16 +41,6 @@ import kmg.gr.gr003.marathondiaryexcel.diary.presentation.model.DiaryRecordPrope
 public class DiaryRecordServiceImplTest {
 
     /**
-     * デフォルトコンストラクタ
-     *
-     * @since 0.2.0
-     */
-    public DiaryRecordServiceImplTest() {
-
-        // 処理なし
-    }
-
-    /**
      * 列を探す。
      *
      * @since 0.2.0
@@ -63,8 +54,8 @@ public class DiaryRecordServiceImplTest {
      */
     private static DiaryRecordColumnDto findColumn(final List<DiaryRecordColumnDto> columns, final String key) {
 
-        final DiaryRecordColumnDto result = columns.stream().filter(column -> key.equals(column.getKey())).findFirst()
-            .orElseThrow();
+        final DiaryRecordColumnDto result
+            = columns.stream().filter(column -> key.equals(column.getKey())).findFirst().orElseThrow();
         return result;
 
     }
@@ -84,9 +75,19 @@ public class DiaryRecordServiceImplTest {
     private static DiaryRecordModel record(final int day, final Long duration) {
 
         final DiaryRecordModel result = new DiaryRecordModel(LocalDate.of(2026, 1, day), "a.xlsx", String.valueOf(day),
-            day + 1, Long.valueOf(day), Long.valueOf(540L), null, duration, "#0001", "カテゴリA", null, "作業X　テスト内容", null);
+            day + 1, (long) day, 540L, null, duration, "#0001", "カテゴリA", null, "作業X　テスト内容", null);
         return result;
 
+    }
+
+    /**
+     * デフォルトコンストラクタ
+     *
+     * @since 0.2.0
+     */
+    public DiaryRecordServiceImplTest() {
+
+        // 処理なし
     }
 
     /**
@@ -100,7 +101,7 @@ public class DiaryRecordServiceImplTest {
         /* 準備 */
         final DiaryRecordQueryLogic  queryLogic  = Mockito.mock(DiaryRecordQueryLogic.class);
         final DiaryRecordFilterLogic filterLogic = Mockito.mock(DiaryRecordFilterLogic.class);
-        final List<DiaryRecordModel> loaded      = List.of(DiaryRecordServiceImplTest.record(1, Long.valueOf(30L)));
+        final List<DiaryRecordModel> loaded      = List.of(DiaryRecordServiceImplTest.record(1, 30L));
         Mockito.when(queryLogic.query(ArgumentMatchers.any()))
             .thenReturn(new DiaryRecordQueryModel(List.of(YearMonth.of(2025, 12), YearMonth.of(2026, 1)),
                 new DiaryRecordRangeModel(YearMonth.of(2026, 1), YearMonth.of(2026, 1)), 1, loaded, loaded,
@@ -110,16 +111,17 @@ public class DiaryRecordServiceImplTest {
             .thenReturn(List.of("カテゴリA", "カテゴリB"));
         Mockito.when(filterLogic.collectValues(loaded, DiaryRecordColumnTypes.TICKET_STATUS))
             .thenReturn(List.of("状態X"));
-        final DiaryRecordServiceImpl testTarget = new DiaryRecordServiceImpl(
-            new DiaryRecordPropertiesModel(1, 12, 50, 200, 10, 6, 8, "　"), queryLogic, filterLogic,
-            new DiaryRecordFormatLogic(),
-            new DiaryRecordRequestLogic(new DiaryRecordPropertiesModel(1, 12, 50, 200, 10, 6, 8, "　")));
+        final DiaryRecordServiceImpl testTarget
+            = new DiaryRecordServiceImpl(new DiaryRecordPropertiesModel(1, 12, 50, 200, 10, 6, 8, "　"), queryLogic,
+                filterLogic, new DiaryRecordFormatLogic(),
+                new DiaryRecordRequestLogic(new DiaryRecordPropertiesModel(1, 12, 50, 200, 10, 6, 8, "　")));
 
         /* テスト対象の実行 */
         final DiaryRecordMetaResponse testResult = testTarget.getMeta("2026-01", null);
 
         /* 検証の準備 */
-        final DiaryRecordColumnDto category = DiaryRecordServiceImplTest.findColumn(testResult.getColumns(), "Category");
+        final DiaryRecordColumnDto category = DiaryRecordServiceImplTest.findColumn(testResult.getColumns(),
+            "Category");
         final DiaryRecordColumnDto status   = DiaryRecordServiceImplTest.findColumn(testResult.getColumns(),
             "TicketStatus");
         final DiaryRecordColumnDto content  = DiaryRecordServiceImplTest.findColumn(testResult.getColumns(), "Content");
@@ -136,7 +138,7 @@ public class DiaryRecordServiceImplTest {
         Assertions.assertEquals(1, testResult.getRecordCount());
         Assertions.assertEquals(10, testResult.getColumns().size(), "指定無しの列は出さない");
         Assertions.assertEquals(List.of("Day", "Month", "Year"),
-            testResult.getGranularities().stream().map(option -> option.getKey()).toList());
+            testResult.getGranularities().stream().map(DiaryRecordOptionDto::getKey).toList());
         Assertions.assertEquals(1, testResult.getErrors().size());
         Assertions.assertEquals("List", category.getChoiceSource());
         Assertions.assertEquals(List.of("カテゴリA", "カテゴリC", "カテゴリB"), category.getChoices(), "リストの値の後ろにデータだけの値");
@@ -161,8 +163,8 @@ public class DiaryRecordServiceImplTest {
 
         /* 準備 */
         final DiaryRecordQueryLogic  queryLogic = Mockito.mock(DiaryRecordQueryLogic.class);
-        final List<DiaryRecordModel> matched    = List.of(DiaryRecordServiceImplTest.record(1, Long.valueOf(30L)),
-            DiaryRecordServiceImplTest.record(2, null), DiaryRecordServiceImplTest.record(3, Long.valueOf(75L)));
+        final List<DiaryRecordModel> matched    = List.of(DiaryRecordServiceImplTest.record(1, 30L),
+            DiaryRecordServiceImplTest.record(2, null), DiaryRecordServiceImplTest.record(3, 75L));
         Mockito.when(queryLogic.query(ArgumentMatchers.any())).thenReturn(new DiaryRecordQueryModel(List.of(),
             new DiaryRecordRangeModel(null, null), 1, matched, matched, List.of(), List.of()));
         final DiaryRecordServiceImpl   testTarget = new DiaryRecordServiceImpl(
@@ -170,7 +172,7 @@ public class DiaryRecordServiceImplTest {
             Mockito.mock(DiaryRecordFilterLogic.class), new DiaryRecordFormatLogic(),
             new DiaryRecordRequestLogic(new DiaryRecordPropertiesModel(1, 12, 50, 200, 10, 6, 8, "　")));
         final DiaryRecordSearchRequest request    = new DiaryRecordSearchRequest(null, null, null, null, null, null,
-            null, null, null, null, Integer.valueOf(2), Integer.valueOf(2));
+            null, null, null, null, 2, 2);
 
         /* テスト対象の実行 */
         final DiaryRecordSearchResponse testResult = testTarget.search(request);
@@ -209,14 +211,14 @@ public class DiaryRecordServiceImplTest {
         final DiaryRecordQueryLogic queryLogic = Mockito.mock(DiaryRecordQueryLogic.class);
         Mockito.when(queryLogic.query(ArgumentMatchers.any())).thenReturn(new DiaryRecordQueryModel(List.of(),
             new DiaryRecordRangeModel(null, null), 0, List.of(), List.of(), List.of(), List.of()));
-        final DiaryRecordServiceImpl testTarget = new DiaryRecordServiceImpl(
-            new DiaryRecordPropertiesModel(1, 12, 50, 200, 10, 6, 8, "　"), queryLogic,
-            Mockito.mock(DiaryRecordFilterLogic.class), new DiaryRecordFormatLogic(),
-            new DiaryRecordRequestLogic(new DiaryRecordPropertiesModel(1, 12, 50, 200, 10, 6, 8, "　")));
+        final DiaryRecordServiceImpl testTarget
+            = new DiaryRecordServiceImpl(new DiaryRecordPropertiesModel(1, 12, 50, 200, 10, 6, 8, "　"), queryLogic,
+                Mockito.mock(DiaryRecordFilterLogic.class), new DiaryRecordFormatLogic(),
+                new DiaryRecordRequestLogic(new DiaryRecordPropertiesModel(1, 12, 50, 200, 10, 6, 8, "　")));
 
         /* テスト対象の実行 */
-        final DiaryRecordSearchResponse testResult = testTarget.search(new DiaryRecordSearchRequest(null, null, null,
-            null, null, null, null, null, null, null, null, null));
+        final DiaryRecordSearchResponse testResult = testTarget.search(
+            new DiaryRecordSearchRequest(null, null, null, null, null, null, null, null, null, null, null, null));
 
         /* 検証の実施 */
         Assertions.assertEquals(1, testResult.getPage());

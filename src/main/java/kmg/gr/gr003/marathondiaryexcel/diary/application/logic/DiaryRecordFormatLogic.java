@@ -67,68 +67,13 @@ public class DiaryRecordFormatLogic {
 
         }
 
-        final long   value    = minutes.longValue();
+        final long   value    = minutes;
         final long   absolute = Math.abs(value);
         final long   hours    = absolute / DiaryRecordFormatLogic.MINUTES_PER_HOUR;
         final long   rest     = absolute % DiaryRecordFormatLogic.MINUTES_PER_HOUR;
-        final String sign     = value < 0 ? "-" : KmgString.EMPTY; //$NON-NLS-1$
+        final String sign     = value < 0 ? "-" : KmgString.EMPTY;                                              //$NON-NLS-1$
         final String restText = rest < 10 ? KmgString.concat("0", String.valueOf(rest)) : String.valueOf(rest); //$NON-NLS-1$
         result = KmgString.concat(sign, String.valueOf(hours), ":", restText); //$NON-NLS-1$
-        return result;
-
-    }
-
-    /**
-     * データ型に合わせて数値を表示用の文字列にする。
-     *
-     * @since 0.2.0
-     *
-     * @param dataType
-     *                 データ型
-     * @param value
-     *                 数値（日付はエポック日、時刻と時間は分）
-     *
-     * @return 表示用の文字列
-     */
-    public String formatNumber(final DiaryColumnDataTypes dataType, final long value) {
-
-        final String result = switch (dataType) {
-
-            case DATE -> LocalDate.ofEpochDay(value).toString();
-
-            case TIME, DURATION -> this.formatMinutes(Long.valueOf(value));
-
-            case NONE, INTEGER, CATEGORY, TEXT -> String.valueOf(value);
-
-        };
-        return result;
-
-    }
-
-    /**
-     * 行の列の値を表示用の文字列にする。
-     *
-     * @since 0.2.0
-     *
-     * @param record
-     *               日記の行
-     * @param column
-     *               列
-     *
-     * @return 表示用の文字列。空のときは空文字
-     */
-    public String formatValue(final DiaryRecordModel record, final DiaryRecordColumnTypes column) {
-
-        final String result = switch (column.getDataType()) {
-
-            case DATE, TIME, DURATION, INTEGER -> this.formatNullableNumber(column.getDataType(),
-                record.getNumericValue(column));
-
-            case CATEGORY, TEXT -> this.formatNullableText(record.getTextValue(column));
-
-            case NONE -> KmgString.EMPTY;
-
-        };
         return result;
 
     }
@@ -162,7 +107,7 @@ public class DiaryRecordFormatLogic {
             // ある場合
 
             // データ型に合わせて文字列にする
-            result = this.formatNumber(dataType, value.longValue());
+            result = this.formatNumber(dataType, value);
 
         }
 
@@ -201,6 +146,61 @@ public class DiaryRecordFormatLogic {
 
         }
 
+        return result;
+
+    }
+
+    /**
+     * データ型に合わせて数値を表示用の文字列にする。
+     *
+     * @since 0.2.0
+     *
+     * @param dataType
+     *                 データ型
+     * @param value
+     *                 数値（日付はエポック日、時刻と時間は分）
+     *
+     * @return 表示用の文字列
+     */
+    public String formatNumber(final DiaryColumnDataTypes dataType, final long value) {
+
+        final String result = switch (dataType) {
+
+            case DATE -> LocalDate.ofEpochDay(value).toString();
+
+            case TIME, DURATION -> this.formatMinutes(value);
+
+            case NONE, INTEGER, CATEGORY, TEXT -> String.valueOf(value);
+
+        };
+        return result;
+
+    }
+
+    /**
+     * 行の列の値を表示用の文字列にする。
+     *
+     * @since 0.2.0
+     *
+     * @param record
+     *               日記の行
+     * @param column
+     *               列
+     *
+     * @return 表示用の文字列。空のときは空文字
+     */
+    public String formatValue(final DiaryRecordModel record, final DiaryRecordColumnTypes column) {
+
+        final String result = switch (column.getDataType()) {
+
+            case DATE, TIME, DURATION, INTEGER ->
+                this.formatNullableNumber(column.getDataType(), record.getNumericValue(column));
+
+            case CATEGORY, TEXT -> this.formatNullableText(record.getTextValue(column));
+
+            case NONE -> KmgString.EMPTY;
+
+        };
         return result;
 
     }

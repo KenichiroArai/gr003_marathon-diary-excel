@@ -38,16 +38,6 @@ public class DiaryRecordRequestLogicTest {
     private static final List<YearMonth> YEAR_MONTHS = List.of(YearMonth.of(2025, 10), YearMonth.of(2026, 1));
 
     /**
-     * デフォルトコンストラクタ
-     *
-     * @since 0.2.0
-     */
-    public DiaryRecordRequestLogicTest() {
-
-        // 処理なし
-    }
-
-    /**
      * テスト対象を作る（既定 1 か月、最大 3 か月、50 件、最大 200 件）。
      *
      * @since 0.2.0
@@ -56,10 +46,20 @@ public class DiaryRecordRequestLogicTest {
      */
     private static DiaryRecordRequestLogic create() {
 
-        final DiaryRecordRequestLogic result = new DiaryRecordRequestLogic(
-            new DiaryRecordPropertiesModel(1, 3, 50, 200, 10, 6, 8, "　"));
+        final DiaryRecordRequestLogic result
+            = new DiaryRecordRequestLogic(new DiaryRecordPropertiesModel(1, 3, 50, 200, 10, 6, 8, "　"));
         return result;
 
+    }
+
+    /**
+     * デフォルトコンストラクタ
+     *
+     * @since 0.2.0
+     */
+    public DiaryRecordRequestLogicTest() {
+
+        // 処理なし
     }
 
     /**
@@ -75,9 +75,9 @@ public class DiaryRecordRequestLogicTest {
 
         /* テスト対象の実行・検証の実施 */
         Assertions.assertEquals(1, testTarget.resolvePage(null, 5));
-        Assertions.assertEquals(1, testTarget.resolvePage(Integer.valueOf(0), 5));
-        Assertions.assertEquals(3, testTarget.resolvePage(Integer.valueOf(3), 5));
-        Assertions.assertEquals(5, testTarget.resolvePage(Integer.valueOf(9), 5), "ページ数に収める");
+        Assertions.assertEquals(1, testTarget.resolvePage(0, 5));
+        Assertions.assertEquals(3, testTarget.resolvePage(3, 5));
+        Assertions.assertEquals(5, testTarget.resolvePage(9, 5), "ページ数に収める");
 
     }
 
@@ -94,9 +94,9 @@ public class DiaryRecordRequestLogicTest {
 
         /* テスト対象の実行・検証の実施 */
         Assertions.assertEquals(50, testTarget.resolvePageSize(null));
-        Assertions.assertEquals(50, testTarget.resolvePageSize(Integer.valueOf(0)));
-        Assertions.assertEquals(20, testTarget.resolvePageSize(Integer.valueOf(20)));
-        Assertions.assertEquals(200, testTarget.resolvePageSize(Integer.valueOf(999)), "最大の件数に収める");
+        Assertions.assertEquals(50, testTarget.resolvePageSize(0));
+        Assertions.assertEquals(20, testTarget.resolvePageSize(20));
+        Assertions.assertEquals(200, testTarget.resolvePageSize(999), "最大の件数に収める");
 
     }
 
@@ -112,8 +112,8 @@ public class DiaryRecordRequestLogicTest {
         final DiaryRecordRequestLogic testTarget = DiaryRecordRequestLogicTest.create();
 
         /* テスト対象の実行 */
-        final DiaryRecordRangeModel testResult = testTarget.resolveRange(DiaryRecordRequestLogicTest.YEAR_MONTHS, null,
-            "  ");
+        final DiaryRecordRangeModel testResult
+            = testTarget.resolveRange(DiaryRecordRequestLogicTest.YEAR_MONTHS, null, "  ");
 
         /* 検証の実施 */
         Assertions.assertEquals(YearMonth.of(2026, 1), testResult.getFrom());
@@ -210,7 +210,7 @@ public class DiaryRecordRequestLogicTest {
             List.of(new DiaryRecordChoiceFilterDto("Category", List.of("カテゴリA")),
                 new DiaryRecordChoiceFilterDto("Unknown", List.of("カテゴリB")),
                 new DiaryRecordChoiceFilterDto("TicketStatus", List.of())),
-            Long.valueOf(10L), Long.valueOf(120L), "Duration", "Desc", null, null);
+            10L, 120L, "Duration", "Desc", null, null);
 
         /* テスト対象の実行 */
         final DiaryRecordConditionModel testResult = testTarget.toCondition(request);

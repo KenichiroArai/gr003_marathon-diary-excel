@@ -129,9 +129,9 @@ public class DiaryRecordMetaResponse {
      * @param errors
      *                          エラー
      */
-    public DiaryRecordMetaResponse(final List<String> yearMonths, final String fromYearMonth,
-        final String toYearMonth, final int defaultMonthCount, final int maxMonthCount, final int pageSize,
-        final int maxPageSize, final int fileCount, final int recordCount, final List<DiaryRecordColumnDto> columns,
+    public DiaryRecordMetaResponse(final List<String> yearMonths, final String fromYearMonth, final String toYearMonth,
+        final int defaultMonthCount, final int maxMonthCount, final int pageSize, final int maxPageSize,
+        final int fileCount, final int recordCount, final List<DiaryRecordColumnDto> columns,
         final List<DiaryRecordOptionDto> granularities, final List<DiaryTypeErrorDto> errors) {
 
         this.yearMonths = new ArrayList<>(yearMonths);

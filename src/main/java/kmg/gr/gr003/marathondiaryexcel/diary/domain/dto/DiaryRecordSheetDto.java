@@ -48,8 +48,7 @@ public class DiaryRecordSheetDto {
      * @param rows
      *                  2 行目以降の空でない行
      */
-    public DiaryRecordSheetDto(final String sheetName, final List<String> headers,
-        final List<DiaryRecordRowDto> rows) {
+    public DiaryRecordSheetDto(final String sheetName, final List<String> headers, final List<DiaryRecordRowDto> rows) {
 
         this.sheetName = sheetName;
         this.headers = new ArrayList<>(headers);

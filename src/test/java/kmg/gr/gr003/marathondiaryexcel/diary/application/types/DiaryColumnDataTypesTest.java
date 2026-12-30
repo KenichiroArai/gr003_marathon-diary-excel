@@ -30,31 +30,6 @@ public class DiaryColumnDataTypesTest {
     }
 
     /**
-     * 基本ゲッターのテスト - 正常系:時間
-     *
-     * @since 0.2.0
-     */
-    @Test
-    public void testGetters_normalDuration() {
-
-        /* 期待値の定義 */
-        final List<DiaryAnalysisTypes> expectedTypes = List.of(DiaryAnalysisTypes.STATISTICS,
-            DiaryAnalysisTypes.HISTOGRAM, DiaryAnalysisTypes.TREND);
-
-        /* 準備 */
-        final DiaryColumnDataTypes testTarget = DiaryColumnDataTypes.DURATION;
-
-        /* 検証の実施 */
-        Assertions.assertEquals("Duration", testTarget.get());
-        Assertions.assertEquals("Duration", testTarget.getKey());
-        Assertions.assertEquals("時間", testTarget.getDisplayName());
-        Assertions.assertEquals("経過時間（分で持つ）", testTarget.getDetail());
-        Assertions.assertEquals("Duration", testTarget.toString());
-        Assertions.assertEquals(expectedTypes, testTarget.getAnalysisTypes());
-
-    }
-
-    /**
      * getAnalysisTypes のテスト - 異常系:変更できない
      *
      * @since 0.2.0
@@ -67,6 +42,31 @@ public class DiaryColumnDataTypesTest {
 
         /* 検証の実施 */
         Assertions.assertThrows(UnsupportedOperationException.class, () -> testResult.add(DiaryAnalysisTypes.TREND));
+
+    }
+
+    /**
+     * 基本ゲッターのテスト - 正常系:時間
+     *
+     * @since 0.2.0
+     */
+    @Test
+    public void testGetters_normalDuration() {
+
+        /* 期待値の定義 */
+        final List<DiaryAnalysisTypes> expectedTypes
+            = List.of(DiaryAnalysisTypes.STATISTICS, DiaryAnalysisTypes.HISTOGRAM, DiaryAnalysisTypes.TREND);
+
+        /* 準備 */
+        final DiaryColumnDataTypes testTarget = DiaryColumnDataTypes.DURATION;
+
+        /* 検証の実施 */
+        Assertions.assertEquals("Duration", testTarget.get());
+        Assertions.assertEquals("Duration", testTarget.getKey());
+        Assertions.assertEquals("時間", testTarget.getDisplayName());
+        Assertions.assertEquals("経過時間（分で持つ）", testTarget.getDetail());
+        Assertions.assertEquals("Duration", testTarget.toString());
+        Assertions.assertEquals(expectedTypes, testTarget.getAnalysisTypes());
 
     }
 

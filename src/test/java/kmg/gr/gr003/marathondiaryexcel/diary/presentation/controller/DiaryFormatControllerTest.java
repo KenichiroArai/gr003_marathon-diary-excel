@@ -160,8 +160,7 @@ public class DiaryFormatControllerTest {
         final int expectedStatus = 200;
 
         /* 準備 */
-        final DiaryTypeFileHintDto hint     = new DiaryTypeFileHintDto("a.xlsx", "ヘッダが基準と違う", "1日", 1,
-            2, "開始");
+        final DiaryTypeFileHintDto hint     = new DiaryTypeFileHintDto("a.xlsx", "ヘッダが基準と違う", "1日", 1, 2, "開始");
         final DiaryTypeItemDto     item     = new DiaryTypeItemDto("T1", "NumberDay", List.of("番号"), 1, 2006, 2006,
             Map.of("xlsx", 1), List.of("a.xlsx"), 0, List.of(), List.of(hint));
         final DiaryTypeBaselineDto baseline = new DiaryTypeBaselineDto("2006年/a.xlsx", 2006, "T1");

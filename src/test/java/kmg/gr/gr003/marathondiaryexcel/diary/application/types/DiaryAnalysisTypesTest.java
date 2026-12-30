@@ -28,6 +28,22 @@ public class DiaryAnalysisTypesTest {
     }
 
     /**
+     * getChartType のテスト - 正常系:分析の種類ごとの標準のグラフ
+     *
+     * @since 0.2.0
+     */
+    @Test
+    public void testGetChartType_normalEachType() {
+
+        /* 検証の実施 */
+        Assertions.assertEquals(DiaryChartTypes.TABLE, DiaryAnalysisTypes.STATISTICS.getChartType());
+        Assertions.assertEquals(DiaryChartTypes.PIE, DiaryAnalysisTypes.FREQUENCY.getChartType());
+        Assertions.assertEquals(DiaryChartTypes.LINE, DiaryAnalysisTypes.TREND.getChartType());
+        Assertions.assertEquals(DiaryChartTypes.HORIZONTAL_BAR, DiaryAnalysisTypes.TOPIC.getChartType());
+
+    }
+
+    /**
      * 基本ゲッターのテスト - 正常系:時間帯別
      *
      * @since 0.2.0
@@ -45,22 +61,6 @@ public class DiaryAnalysisTypesTest {
         Assertions.assertEquals("時刻の時（0〜23 時）ごとの件数と合計時間", testTarget.getDetail());
         Assertions.assertEquals("HourOfDay", testTarget.toString());
         Assertions.assertEquals(DiaryChartTypes.BAR, testTarget.getChartType());
-
-    }
-
-    /**
-     * getChartType のテスト - 正常系:分析の種類ごとの標準のグラフ
-     *
-     * @since 0.2.0
-     */
-    @Test
-    public void testGetChartType_normalEachType() {
-
-        /* 検証の実施 */
-        Assertions.assertEquals(DiaryChartTypes.TABLE, DiaryAnalysisTypes.STATISTICS.getChartType());
-        Assertions.assertEquals(DiaryChartTypes.PIE, DiaryAnalysisTypes.FREQUENCY.getChartType());
-        Assertions.assertEquals(DiaryChartTypes.LINE, DiaryAnalysisTypes.TREND.getChartType());
-        Assertions.assertEquals(DiaryChartTypes.HORIZONTAL_BAR, DiaryAnalysisTypes.TOPIC.getChartType());
 
     }
 

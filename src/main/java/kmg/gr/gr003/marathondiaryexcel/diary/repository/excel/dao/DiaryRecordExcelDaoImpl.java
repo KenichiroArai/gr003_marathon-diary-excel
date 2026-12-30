@@ -77,38 +77,6 @@ public class DiaryRecordExcelDaoImpl implements DiaryRecordExcelDao {
     }
 
     /**
-     * 見出しセルの文字列を読む。数式や空のセルは空文字とする。
-     *
-     * @since 0.2.0
-     *
-     * @param cell
-     *                      セル
-     * @param dataFormatter
-     *                      書式
-     *
-     * @return 見出し
-     */
-    private static String readHeaderText(final Cell cell, final DataFormatter dataFormatter) {
-
-        final String result;
-
-        /* 見出しとして読めないセルか */
-        if ((cell == null) || (cell.getCellType() == CellType.FORMULA)) {
-
-            // 無い、または数式の場合
-
-            // 空文字にする（合計の数式などを見出しにしない）
-            result = ""; //$NON-NLS-1$
-            return result;
-
-        }
-
-        result = dataFormatter.formatCellValue(cell).strip();
-        return result;
-
-    }
-
-    /**
      * 1 行目の見出しを読む。末尾の空の見出しは除く。
      *
      * @since 0.2.0
@@ -156,6 +124,38 @@ public class DiaryRecordExcelDaoImpl implements DiaryRecordExcelDao {
         final List<String> trimmed = new ArrayList<>(result.subList(0, lastLabeled + 1));
         result.clear();
         result.addAll(trimmed);
+        return result;
+
+    }
+
+    /**
+     * 見出しセルの文字列を読む。数式や空のセルは空文字とする。
+     *
+     * @since 0.2.0
+     *
+     * @param cell
+     *                      セル
+     * @param dataFormatter
+     *                      書式
+     *
+     * @return 見出し
+     */
+    private static String readHeaderText(final Cell cell, final DataFormatter dataFormatter) {
+
+        final String result;
+
+        /* 見出しとして読めないセルか */
+        if ((cell == null) || (cell.getCellType() == CellType.FORMULA)) {
+
+            // 無い、または数式の場合
+
+            // 空文字にする（合計の数式などを見出しにしない）
+            result = ""; //$NON-NLS-1$
+            return result;
+
+        }
+
+        result = dataFormatter.formatCellValue(cell).strip();
         return result;
 
     }
@@ -266,41 +266,6 @@ public class DiaryRecordExcelDaoImpl implements DiaryRecordExcelDao {
     }
 
     /**
-     * 文字列のセルを DTO にする。空白だけの文字列は空のセルとする。
-     *
-     * @since 0.2.0
-     *
-     * @param text
-     *             文字列
-     *
-     * @return セルの値
-     */
-    private static DiaryRecordCellDto toTextCellDto(final String text) {
-
-        final DiaryRecordCellDto result;
-
-        /* 空白だけか */
-        if (KmgString.isBlank(text)) {
-
-            // 空白だけの場合
-
-            // 空のセルにする
-            result = new DiaryRecordCellDto(null, null);
-
-        } else {
-
-            // 値がある場合
-
-            // 前後の空白を除いて持つ
-            result = new DiaryRecordCellDto(null, text.strip());
-
-        }
-
-        return result;
-
-    }
-
-    /**
      * セルの値を選択肢の文字列にする。
      *
      * @since 0.2.0
@@ -328,6 +293,41 @@ public class DiaryRecordExcelDaoImpl implements DiaryRecordExcelDao {
 
             // 文字列（空なら null）を使う
             result = cell.getTextValue();
+
+        }
+
+        return result;
+
+    }
+
+    /**
+     * 文字列のセルを DTO にする。空白だけの文字列は空のセルとする。
+     *
+     * @since 0.2.0
+     *
+     * @param text
+     *             文字列
+     *
+     * @return セルの値
+     */
+    private static DiaryRecordCellDto toTextCellDto(final String text) {
+
+        final DiaryRecordCellDto result;
+
+        /* 空白だけか */
+        if (KmgString.isBlank(text)) {
+
+            // 空白だけの場合
+
+            // 空のセルにする
+            result = new DiaryRecordCellDto(null, null);
+
+        } else {
+
+            // 値がある場合
+
+            // 前後の空白を除いて持つ
+            result = new DiaryRecordCellDto(null, text.strip());
 
         }
 

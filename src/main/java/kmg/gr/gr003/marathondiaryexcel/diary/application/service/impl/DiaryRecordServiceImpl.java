@@ -193,11 +193,11 @@ public class DiaryRecordServiceImpl implements DiaryRecordService {
     @Override
     public DiaryRecordMetaResponse getMeta(final String fromYearMonth, final String toYearMonth) {
 
-        final long                     startMillis = System.currentTimeMillis();
-        final DiaryRecordSearchRequest request     = new DiaryRecordSearchRequest(fromYearMonth, toYearMonth, null,
+        final long                       startMillis = System.currentTimeMillis();
+        final DiaryRecordSearchRequest   request     = new DiaryRecordSearchRequest(fromYearMonth, toYearMonth, null,
             null, null, null, null, null, null, null, null, null);
-        final DiaryRecordQueryModel    query       = this.queryLogic.query(request);
-        final List<DiaryRecordColumnDto> columns   = new ArrayList<>();
+        final DiaryRecordQueryModel      query       = this.queryLogic.query(request);
+        final List<DiaryRecordColumnDto> columns     = new ArrayList<>();
 
         for (final DiaryRecordColumnTypes column : DiaryRecordServiceImpl.COLUMNS) {
 
@@ -205,8 +205,8 @@ public class DiaryRecordServiceImpl implements DiaryRecordService {
 
         }
 
-        final List<String> yearMonths = query.getYearMonths().stream().map(Object::toString).toList();
-        final DiaryRecordMetaResponse result = new DiaryRecordMetaResponse(yearMonths,
+        final List<String>            yearMonths = query.getYearMonths().stream().map(Object::toString).toList();
+        final DiaryRecordMetaResponse result     = new DiaryRecordMetaResponse(yearMonths,
             DiaryRecordQueryLogic.toYearMonthText(query.getRange().getFrom()),
             DiaryRecordQueryLogic.toYearMonthText(query.getRange().getTo()),
             this.recordProperties.getDefaultMonthCount(), this.recordProperties.getMaxMonthCount(),
@@ -235,15 +235,15 @@ public class DiaryRecordServiceImpl implements DiaryRecordService {
     @Override
     public DiaryRecordSearchResponse search(final DiaryRecordSearchRequest request) {
 
-        final long                   startMillis = System.currentTimeMillis();
-        final DiaryRecordQueryModel  query       = this.queryLogic.query(request);
-        final List<DiaryRecordModel> matched     = query.getMatchedRecords();
-        final int                    pageSize    = this.requestLogic.resolvePageSize(request.getPageSize());
-        final int                    pageCount   = Math.max(1, Math.ceilDiv(matched.size(), pageSize));
-        final int                    page        = this.requestLogic.resolvePage(request.getPage(), pageCount);
-        final int                    fromIndex   = (page - 1) * pageSize;
-        final int                    toIndex     = Math.min(fromIndex + pageSize, matched.size());
-        final List<DiaryRecordSearchRowDto> rows = new ArrayList<>();
+        final long                          startMillis = System.currentTimeMillis();
+        final DiaryRecordQueryModel         query       = this.queryLogic.query(request);
+        final List<DiaryRecordModel>        matched     = query.getMatchedRecords();
+        final int                           pageSize    = this.requestLogic.resolvePageSize(request.getPageSize());
+        final int                           pageCount   = Math.max(1, Math.ceilDiv(matched.size(), pageSize));
+        final int                           page        = this.requestLogic.resolvePage(request.getPage(), pageCount);
+        final int                           fromIndex   = (page - 1) * pageSize;
+        final int                           toIndex     = Math.min(fromIndex + pageSize, matched.size());
+        final List<DiaryRecordSearchRowDto> rows        = new ArrayList<>();
 
         for (final DiaryRecordModel record : matched.subList(fromIndex, toIndex)) {
 
@@ -255,18 +255,18 @@ public class DiaryRecordServiceImpl implements DiaryRecordService {
 
             }
 
-            rows.add(new DiaryRecordSearchRowDto(record.getRelativePath(), record.getSheetName(),
-                record.getRowNumber(), values));
+            rows.add(new DiaryRecordSearchRowDto(record.getRelativePath(), record.getSheetName(), record.getRowNumber(),
+                values));
 
         }
 
-        final long totalMinutes = matched.stream()
+        final long                      totalMinutes = matched.stream()
             .mapToLong(record -> record.getNumericValue(DiaryRecordColumnTypes.DURATION) == null ? 0L
-                : record.getNumericValue(DiaryRecordColumnTypes.DURATION).longValue())
+                : record.getNumericValue(DiaryRecordColumnTypes.DURATION))
             .sum();
-        final List<String> columnKeys = DiaryRecordServiceImpl.COLUMNS.stream().map(DiaryRecordColumnTypes::getKey)
-            .toList();
-        final DiaryRecordSearchResponse result = new DiaryRecordSearchResponse(
+        final List<String>              columnKeys   = DiaryRecordServiceImpl.COLUMNS.stream()
+            .map(DiaryRecordColumnTypes::getKey).toList();
+        final DiaryRecordSearchResponse result       = new DiaryRecordSearchResponse(
             DiaryRecordQueryLogic.toYearMonthText(query.getRange().getFrom()),
             DiaryRecordQueryLogic.toYearMonthText(query.getRange().getTo()), query.getFileCount(),
             query.getLoadedRecords().size(), matched.size(), totalMinutes, page, pageSize, pageCount, columnKeys, rows,
@@ -331,9 +331,9 @@ public class DiaryRecordServiceImpl implements DiaryRecordService {
 
         }
 
-        final DiaryRecordColumnDto result = new DiaryRecordColumnDto(column.getKey(), column.getLabel(),
-            column.getDataType().getKey(), column.isKeywordTarget(), source.getKey(), choices,
-            DiaryRecordServiceImpl.toAnalysisTypeDtos(column));
+        final DiaryRecordColumnDto result
+            = new DiaryRecordColumnDto(column.getKey(), column.getLabel(), column.getDataType().getKey(),
+                column.isKeywordTarget(), source.getKey(), choices, DiaryRecordServiceImpl.toAnalysisTypeDtos(column));
         return result;
 
     }

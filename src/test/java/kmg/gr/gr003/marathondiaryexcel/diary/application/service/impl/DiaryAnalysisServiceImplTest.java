@@ -44,16 +44,6 @@ import kmg.gr.gr003.marathondiaryexcel.diary.presentation.model.DiaryRecordPrope
 public class DiaryAnalysisServiceImplTest {
 
     /**
-     * デフォルトコンストラクタ
-     *
-     * @since 0.2.0
-     */
-    public DiaryAnalysisServiceImplTest() {
-
-        // 処理なし
-    }
-
-    /**
      * 取り出した結果を作る。
      *
      * @since 0.2.0
@@ -74,6 +64,16 @@ public class DiaryAnalysisServiceImplTest {
     }
 
     /**
+     * デフォルトコンストラクタ
+     *
+     * @since 0.2.0
+     */
+    public DiaryAnalysisServiceImplTest() {
+
+        // 処理なし
+    }
+
+    /**
      * analyze のテスト - 正常系:対応している分析（粒度の指定なしは月）
      *
      * @since 0.2.0
@@ -85,22 +85,23 @@ public class DiaryAnalysisServiceImplTest {
         final DiaryRecordQueryLogic  queryLogic    = Mockito.mock(DiaryRecordQueryLogic.class);
         final DiaryAnalysisLogic     analysisLogic = Mockito.mock(DiaryAnalysisLogic.class);
         final List<DiaryRecordModel> matched       = List.of(new DiaryRecordModel(LocalDate.of(2026, 1, 1), "a.xlsx",
-            "1", 2, null, null, null, Long.valueOf(30L), null, "カテゴリA", null, null, null));
+            "1", 2, null, null, null, 30L, null, "カテゴリA", null, null, null));
         Mockito.when(queryLogic.query(ArgumentMatchers.any())).thenReturn(DiaryAnalysisServiceImplTest.query(matched));
         Mockito
-            .when(analysisLogic.analyze(ArgumentMatchers.eq(matched), ArgumentMatchers.eq(DiaryRecordColumnTypes.CATEGORY),
-                ArgumentMatchers.eq(DiaryAnalysisTypes.FREQUENCY), ArgumentMatchers.eq(DiaryTrendGranularityTypes.MONTH),
-                ArgumentMatchers.eq(List.of("カテゴリA")), ArgumentMatchers.any()))
-            .thenReturn(new DiaryAnalysisResultModel(DiaryChartTypes.PIE,
-                List.of(new DiaryAnalysisSummaryItemModel("件数", "1")),
-                List.of(new DiaryAnalysisRowModel("カテゴリA", 1L, 30L, 1d, Boolean.TRUE)),
-                List.of(new DiaryAnalysisSeriesModel("カテゴリA", List.of(Long.valueOf(30L))))));
+            .when(analysisLogic.analyze(ArgumentMatchers.eq(matched),
+                ArgumentMatchers.eq(DiaryRecordColumnTypes.CATEGORY), ArgumentMatchers.eq(DiaryAnalysisTypes.FREQUENCY),
+                ArgumentMatchers.eq(DiaryTrendGranularityTypes.MONTH), ArgumentMatchers.eq(List.of("カテゴリA")),
+                ArgumentMatchers.any()))
+            .thenReturn(
+                new DiaryAnalysisResultModel(DiaryChartTypes.PIE, List.of(new DiaryAnalysisSummaryItemModel("件数", "1")),
+                    List.of(new DiaryAnalysisRowModel("カテゴリA", 1L, 30L, 1d, Boolean.TRUE)),
+                    List.of(new DiaryAnalysisSeriesModel("カテゴリA", List.of(30L)))));
         final DiaryAnalysisServiceImpl testTarget = new DiaryAnalysisServiceImpl(queryLogic, analysisLogic,
             new DiaryRecordRequestLogic(new DiaryRecordPropertiesModel(1, 12, 50, 200, 10, 6, 8, "　")));
 
         /* テスト対象の実行 */
-        final DiaryAnalysisResponse testResult = testTarget
-            .analyze(new DiaryAnalysisRequest(null, "Category", "Frequency", null));
+        final DiaryAnalysisResponse testResult
+            = testTarget.analyze(new DiaryAnalysisRequest(null, "Category", "Frequency", null));
 
         /* 検証の実施 */
         Assertions.assertEquals("2026-01", testResult.getFromYearMonth());
@@ -121,7 +122,7 @@ public class DiaryAnalysisServiceImplTest {
         Assertions.assertEquals(1d, testResult.getRows().get(0).getRatio(), 1e-9);
         Assertions.assertEquals(Boolean.TRUE, testResult.getRows().get(0).getInList());
         Assertions.assertEquals("カテゴリA", testResult.getSeries().get(0).getName());
-        Assertions.assertEquals(List.of(Long.valueOf(30L)), testResult.getSeries().get(0).getValues());
+        Assertions.assertEquals(List.of(30L), testResult.getSeries().get(0).getValues());
         Assertions.assertEquals(1, testResult.getErrors().size());
 
     }
@@ -143,8 +144,8 @@ public class DiaryAnalysisServiceImplTest {
             new DiaryRecordRequestLogic(new DiaryRecordPropertiesModel(1, 12, 50, 200, 10, 6, 8, "　")));
 
         /* テスト対象の実行 */
-        final DiaryAnalysisResponse testResult = testTarget
-            .analyze(new DiaryAnalysisRequest(null, "Content", "Histogram", "Day"));
+        final DiaryAnalysisResponse testResult
+            = testTarget.analyze(new DiaryAnalysisRequest(null, "Content", "Histogram", "Day"));
 
         /* 検証の実施 */
         Assertions.assertEquals("None", testResult.getChartType());

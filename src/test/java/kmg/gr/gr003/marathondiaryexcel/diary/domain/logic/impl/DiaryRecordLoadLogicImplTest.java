@@ -45,16 +45,6 @@ import kmg.gr.gr003.marathondiaryexcel.diary.repository.excel.dao.DiaryRecordExc
 public class DiaryRecordLoadLogicImplTest {
 
     /**
-     * デフォルトコンストラクタ
-     *
-     * @since 0.2.0
-     */
-    public DiaryRecordLoadLogicImplTest() {
-
-        // 処理なし
-    }
-
-    /**
      * 行の対応付けロジックを作る。
      *
      * @since 0.2.0
@@ -63,8 +53,8 @@ public class DiaryRecordLoadLogicImplTest {
      */
     private static DiaryRecordRowMapLogic newRowMapLogic() {
 
-        final DiaryRecordRowMapLogic result = new DiaryRecordRowMapLogic(new DiaryTypeClassifyLogic(),
-            new DiaryFormatHeaderRules());
+        final DiaryRecordRowMapLogic result
+            = new DiaryRecordRowMapLogic(new DiaryTypeClassifyLogic(), new DiaryFormatHeaderRules());
         return result;
 
     }
@@ -127,6 +117,16 @@ public class DiaryRecordLoadLogicImplTest {
     }
 
     /**
+     * デフォルトコンストラクタ
+     *
+     * @since 0.2.0
+     */
+    public DiaryRecordLoadLogicImplTest() {
+
+        // 処理なし
+    }
+
+    /**
      * extractYearMonth のテスト - 正常系と準正常系
      *
      * @since 0.2.0
@@ -135,7 +135,8 @@ public class DiaryRecordLoadLogicImplTest {
     public void testExtractYearMonth_normalAndSemi() {
 
         /* 検証の実施 */
-        Assertions.assertEquals(YearMonth.of(2026, 1), DiaryRecordLoadLogicImpl.extractYearMonth("マラソン日記_2026年1月.xlsx"));
+        Assertions.assertEquals(YearMonth.of(2026, 1),
+            DiaryRecordLoadLogicImpl.extractYearMonth("マラソン日記_2026年1月.xlsx"));
         Assertions.assertNull(DiaryRecordLoadLogicImpl.extractYearMonth("マラソン日記_2026年00月.xlsx"));
         Assertions.assertNull(DiaryRecordLoadLogicImpl.extractYearMonth("マラソン日記_2026年13月.xlsx"));
         Assertions.assertNull(DiaryRecordLoadLogicImpl.extractYearMonth("マラソン日記_メモ.xlsx"));
@@ -167,9 +168,9 @@ public class DiaryRecordLoadLogicImplTest {
         Files.writeString(tempDir.resolve("2025年/マラソン日記_2025年12月.xlsx"), "x");
         Files.writeString(tempDir.resolve("マラソン日記_メモ.xlsx"), "x");
 
-        final DiaryRecordLoadLogicImpl testTarget = new DiaryRecordLoadLogicImpl(
-            new DiaryExcelDaoImpl(new DiaryTypeClassifyLogic()), Mockito.mock(DiaryRecordExcelDao.class),
-            DiaryRecordLoadLogicImplTest.newRowMapLogic());
+        final DiaryRecordLoadLogicImpl testTarget
+            = new DiaryRecordLoadLogicImpl(new DiaryExcelDaoImpl(new DiaryTypeClassifyLogic()),
+                Mockito.mock(DiaryRecordExcelDao.class), DiaryRecordLoadLogicImplTest.newRowMapLogic());
 
         /* テスト対象の実行 */
         final List<YearMonth> testResult = testTarget.listYearMonths(tempDir);
@@ -180,7 +181,7 @@ public class DiaryRecordLoadLogicImplTest {
     }
 
     /**
-     * load のテスト - 正常系:範囲のファイルを読み、キャッシュし、選択肢を新しいファイルの並びでまとめる
+     * load のテスト - 異常系:更新日時が取れないファイルと読めないファイルはエラーにする
      *
      * @since 0.2.0
      *
@@ -191,49 +192,31 @@ public class DiaryRecordLoadLogicImplTest {
      *                   失敗
      */
     @Test
-    public void testLoad_normalRangeCacheAndMerge(@TempDir final Path tempDir) throws Exception {
+    public void testLoad_errorFileFailed(@TempDir final Path tempDir) throws Exception {
 
         /* 準備 */
-        final Path december = tempDir.resolve("2025年/マラソン日記_2025年12月.xlsx");
-        final Path january  = tempDir.resolve("2026年/マラソン日記_2026年01月.xlsx");
-        final Path broken   = tempDir.resolve("2026年/マラソン日記_2026年01月.xlsm");
-        final Path february = tempDir.resolve("2026年/マラソン日記_2026年02月.xlsx");
-        DiaryRecordLoadLogicImplTest.writeDiary(december, "作業Z", List.of("カテゴリ"), List.of("カテゴリB", "カテゴリA"));
-        DiaryRecordLoadLogicImplTest.writeDiary(january, "作業X", List.of("カテゴリ", "チケット状態"),
-            List.of("カテゴリA", "カテゴリC"));
-        DiaryRecordLoadLogicImplTest.writeDiary(february, "作業W", List.of(), List.of());
-        Files.writeString(broken, "Excel ではない");
-        Files.writeString(tempDir.resolve("2025年/マラソン日記_2025年11月.xlsx"), "範囲より前のため読まない");
+        final Path missing = tempDir.resolve("マラソン日記_2026年01月.xlsx");
+        final Path failing = tempDir.resolve("マラソン日記_2026年01月.xlsm");
+        final Path noMonth = tempDir.resolve("マラソン日記_メモ.xlsx");
+        Files.writeString(failing, "x");
 
-        final DiaryRecordExcelDao recordDao = Mockito
-            .spy(new DiaryRecordExcelDaoImpl(new DiaryTypeClassifyLogic()));
-        final DiaryRecordLoadLogicImpl testTarget = new DiaryRecordLoadLogicImpl(
-            new DiaryExcelDaoImpl(new DiaryTypeClassifyLogic()), recordDao, DiaryRecordLoadLogicImplTest.newRowMapLogic());
-        final YearMonth from = YearMonth.of(2025, 12);
-        final YearMonth to   = YearMonth.of(2026, 1);
+        final DiaryExcelDao       excelDao  = Mockito.mock(DiaryExcelDao.class);
+        final DiaryRecordExcelDao recordDao = Mockito.mock(DiaryRecordExcelDao.class);
+        Mockito.when(excelDao.listExcelFiles(tempDir)).thenReturn(List.of(missing, failing, noMonth));
+        Mockito.when(recordDao.readRecordFile(ArgumentMatchers.any())).thenThrow(new IllegalStateException());
+        final DiaryRecordLoadLogicImpl testTarget
+            = new DiaryRecordLoadLogicImpl(excelDao, recordDao, DiaryRecordLoadLogicImplTest.newRowMapLogic());
 
         /* テスト対象の実行 */
-        final DiaryRecordLoadModel testResult = testTarget.load(tempDir, from, to);
-        final DiaryRecordLoadModel cached     = testTarget.load(tempDir, from, to);
-        Files.setLastModifiedTime(january, FileTime.fromMillis(Files.getLastModifiedTime(january).toMillis() + 5000L));
-        testTarget.load(tempDir, from, to);
+        final DiaryRecordLoadModel testResult = testTarget.load(tempDir, YearMonth.of(2026, 1), YearMonth.of(2026, 1));
 
         /* 検証の実施 */
-        Assertions.assertEquals(3, testResult.getFileCount(), "範囲外の 11 月と 2 月は読まない");
-        Assertions.assertEquals(2, testResult.getRecords().size());
-        Assertions.assertEquals(LocalDate.of(2025, 12, 1), testResult.getRecords().get(0).getDate());
-        Assertions.assertEquals(LocalDate.of(2026, 1, 1), testResult.getRecords().get(1).getDate());
-        Assertions.assertEquals(1, testResult.getErrors().size());
-        Assertions.assertEquals("2026年/マラソン日記_2026年01月.xlsm", testResult.getErrors().get(0).getPath());
-        Assertions.assertEquals(2, testResult.getChoiceLists().size());
-        Assertions.assertEquals("カテゴリ", testResult.getChoiceLists().get(0).getHeader());
-        Assertions.assertEquals(List.of("カテゴリA", "カテゴリC", "カテゴリB"), testResult.getChoiceLists().get(0).getValues());
-        Assertions.assertEquals("チケット状態", testResult.getChoiceLists().get(1).getHeader());
-        Assertions.assertEquals(List.of(), testResult.getChoiceLists().get(1).getValues());
-        Assertions.assertEquals(2, cached.getRecords().size());
-        Mockito.verify(recordDao, Mockito.times(1)).readRecordFile(december);
-        Mockito.verify(recordDao, Mockito.times(1)).readRecordFile(broken);
-        Mockito.verify(recordDao, Mockito.times(2)).readRecordFile(january);
+        Assertions.assertEquals(2, testResult.getFileCount(), "年月の無いファイルは対象外");
+        Assertions.assertEquals(2, testResult.getErrors().size());
+        Assertions.assertEquals("マラソン日記_2026年01月.xlsm", testResult.getErrors().get(0).getPath());
+        Assertions.assertEquals("IllegalStateException", testResult.getErrors().get(0).getMessage());
+        Assertions.assertEquals("マラソン日記_2026年01月.xlsx", testResult.getErrors().get(1).getPath());
+        Assertions.assertEquals(List.of(), testResult.getRecords());
 
     }
 
@@ -268,7 +251,7 @@ public class DiaryRecordLoadLogicImplTest {
     }
 
     /**
-     * load のテスト - 異常系:更新日時が取れないファイルと読めないファイルはエラーにする
+     * load のテスト - 正常系:範囲のファイルを読み、キャッシュし、選択肢を新しいファイルの並びでまとめる
      *
      * @since 0.2.0
      *
@@ -279,31 +262,49 @@ public class DiaryRecordLoadLogicImplTest {
      *                   失敗
      */
     @Test
-    public void testLoad_errorFileFailed(@TempDir final Path tempDir) throws Exception {
+    public void testLoad_normalRangeCacheAndMerge(@TempDir final Path tempDir) throws Exception {
 
         /* 準備 */
-        final Path missing = tempDir.resolve("マラソン日記_2026年01月.xlsx");
-        final Path failing = tempDir.resolve("マラソン日記_2026年01月.xlsm");
-        final Path noMonth = tempDir.resolve("マラソン日記_メモ.xlsx");
-        Files.writeString(failing, "x");
+        final Path december = tempDir.resolve("2025年/マラソン日記_2025年12月.xlsx");
+        final Path january  = tempDir.resolve("2026年/マラソン日記_2026年01月.xlsx");
+        final Path broken   = tempDir.resolve("2026年/マラソン日記_2026年01月.xlsm");
+        final Path february = tempDir.resolve("2026年/マラソン日記_2026年02月.xlsx");
+        DiaryRecordLoadLogicImplTest.writeDiary(december, "作業Z", List.of("カテゴリ"), List.of("カテゴリB", "カテゴリA"));
+        DiaryRecordLoadLogicImplTest.writeDiary(january, "作業X", List.of("カテゴリ", "チケット状態"), List.of("カテゴリA", "カテゴリC"));
+        DiaryRecordLoadLogicImplTest.writeDiary(february, "作業W", List.of(), List.of());
+        Files.writeString(broken, "Excel ではない");
+        Files.writeString(tempDir.resolve("2025年/マラソン日記_2025年11月.xlsx"), "範囲より前のため読まない");
 
-        final DiaryExcelDao       excelDao  = Mockito.mock(DiaryExcelDao.class);
-        final DiaryRecordExcelDao recordDao = Mockito.mock(DiaryRecordExcelDao.class);
-        Mockito.when(excelDao.listExcelFiles(tempDir)).thenReturn(List.of(missing, failing, noMonth));
-        Mockito.when(recordDao.readRecordFile(ArgumentMatchers.any())).thenThrow(new IllegalStateException());
-        final DiaryRecordLoadLogicImpl testTarget = new DiaryRecordLoadLogicImpl(excelDao, recordDao,
+        final DiaryRecordExcelDao      recordDao  = Mockito
+            .spy(new DiaryRecordExcelDaoImpl(new DiaryTypeClassifyLogic()));
+        final DiaryRecordLoadLogicImpl testTarget = new DiaryRecordLoadLogicImpl(
+            new DiaryExcelDaoImpl(new DiaryTypeClassifyLogic()), recordDao,
             DiaryRecordLoadLogicImplTest.newRowMapLogic());
+        final YearMonth                from       = YearMonth.of(2025, 12);
+        final YearMonth                to         = YearMonth.of(2026, 1);
 
         /* テスト対象の実行 */
-        final DiaryRecordLoadModel testResult = testTarget.load(tempDir, YearMonth.of(2026, 1), YearMonth.of(2026, 1));
+        final DiaryRecordLoadModel testResult = testTarget.load(tempDir, from, to);
+        final DiaryRecordLoadModel cached     = testTarget.load(tempDir, from, to);
+        Files.setLastModifiedTime(january, FileTime.fromMillis(Files.getLastModifiedTime(january).toMillis() + 5000L));
+        testTarget.load(tempDir, from, to);
 
         /* 検証の実施 */
-        Assertions.assertEquals(2, testResult.getFileCount(), "年月の無いファイルは対象外");
-        Assertions.assertEquals(2, testResult.getErrors().size());
-        Assertions.assertEquals("マラソン日記_2026年01月.xlsm", testResult.getErrors().get(0).getPath());
-        Assertions.assertEquals("IllegalStateException", testResult.getErrors().get(0).getMessage());
-        Assertions.assertEquals("マラソン日記_2026年01月.xlsx", testResult.getErrors().get(1).getPath());
-        Assertions.assertEquals(List.of(), testResult.getRecords());
+        Assertions.assertEquals(3, testResult.getFileCount(), "範囲外の 11 月と 2 月は読まない");
+        Assertions.assertEquals(2, testResult.getRecords().size());
+        Assertions.assertEquals(LocalDate.of(2025, 12, 1), testResult.getRecords().get(0).getDate());
+        Assertions.assertEquals(LocalDate.of(2026, 1, 1), testResult.getRecords().get(1).getDate());
+        Assertions.assertEquals(1, testResult.getErrors().size());
+        Assertions.assertEquals("2026年/マラソン日記_2026年01月.xlsm", testResult.getErrors().get(0).getPath());
+        Assertions.assertEquals(2, testResult.getChoiceLists().size());
+        Assertions.assertEquals("カテゴリ", testResult.getChoiceLists().get(0).getHeader());
+        Assertions.assertEquals(List.of("カテゴリA", "カテゴリC", "カテゴリB"), testResult.getChoiceLists().get(0).getValues());
+        Assertions.assertEquals("チケット状態", testResult.getChoiceLists().get(1).getHeader());
+        Assertions.assertEquals(List.of(), testResult.getChoiceLists().get(1).getValues());
+        Assertions.assertEquals(2, cached.getRecords().size());
+        Mockito.verify(recordDao, Mockito.times(1)).readRecordFile(december);
+        Mockito.verify(recordDao, Mockito.times(1)).readRecordFile(broken);
+        Mockito.verify(recordDao, Mockito.times(2)).readRecordFile(january);
 
     }
 

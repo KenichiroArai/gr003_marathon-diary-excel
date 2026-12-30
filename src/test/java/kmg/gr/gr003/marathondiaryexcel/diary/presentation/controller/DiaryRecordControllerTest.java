@@ -123,9 +123,9 @@ public class DiaryRecordControllerTest {
         final int expectedStatus = 200;
 
         /* 準備 */
-        final DiaryRecordSearchResponse response = new DiaryRecordSearchResponse("2026-01", "2026-01", 1, 3, 1, 30L, 1,
-            50, 1, List.of("Date"), List.of(new DiaryRecordSearchRowDto("a.xlsx", "1", 2, List.of("2026-01-01"))),
-            List.of());
+        final DiaryRecordSearchResponse response
+            = new DiaryRecordSearchResponse("2026-01", "2026-01", 1, 3, 1, 30L, 1, 50, 1, List.of("Date"),
+                List.of(new DiaryRecordSearchRowDto("a.xlsx", "1", 2, List.of("2026-01-01"))), List.of());
         Mockito.when(this.diaryRecordService.search(ArgumentMatchers.any())).thenReturn(response);
         final String body = """
             {"fromYearMonth":"2025-12","toYearMonth":"2026-01","dateFrom":"2026-01-01","dateTo":"2026-01-31",
@@ -139,9 +139,9 @@ public class DiaryRecordControllerTest {
             .contentType(MediaType.APPLICATION_JSON).content(body)).andReturn();
 
         /* 検証の準備 */
-        final int                                     actualStatus  = testResult.getResponse().getStatus();
-        final String                                  actualContent = testResult.getResponse().getContentAsString();
-        final ArgumentCaptor<DiaryRecordSearchRequest> captor       = ArgumentCaptor
+        final int                                      actualStatus  = testResult.getResponse().getStatus();
+        final String                                   actualContent = testResult.getResponse().getContentAsString();
+        final ArgumentCaptor<DiaryRecordSearchRequest> captor        = ArgumentCaptor
             .forClass(DiaryRecordSearchRequest.class);
         Mockito.verify(this.diaryRecordService).search(captor.capture());
         final DiaryRecordSearchRequest actualRequest = captor.getValue();
@@ -184,8 +184,8 @@ public class DiaryRecordControllerTest {
         final int expectedStatus = 200;
 
         /* 準備 */
-        final DiaryRecordSearchResponse response = new DiaryRecordSearchResponse("", "", 0, 0, 0, 0L, 1, 50, 1,
-            List.of(), List.of(), List.of());
+        final DiaryRecordSearchResponse response
+            = new DiaryRecordSearchResponse("", "", 0, 0, 0, 0L, 1, 50, 1, List.of(), List.of(), List.of());
         Mockito.when(this.diaryRecordService.search(ArgumentMatchers.any())).thenReturn(response);
 
         /* テスト対象の実行 */

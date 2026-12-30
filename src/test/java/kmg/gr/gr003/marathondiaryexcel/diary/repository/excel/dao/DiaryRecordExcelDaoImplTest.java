@@ -40,16 +40,6 @@ import kmg.gr.gr003.marathondiaryexcel.diary.domain.logic.DiaryTypeClassifyLogic
 public class DiaryRecordExcelDaoImplTest {
 
     /**
-     * デフォルトコンストラクタ
-     *
-     * @since 0.2.0
-     */
-    public DiaryRecordExcelDaoImplTest() {
-
-        // 処理なし
-    }
-
-    /**
      * 日シートを作る。
      *
      * @since 0.2.0
@@ -150,6 +140,16 @@ public class DiaryRecordExcelDaoImplTest {
     }
 
     /**
+     * デフォルトコンストラクタ
+     *
+     * @since 0.2.0
+     */
+    public DiaryRecordExcelDaoImplTest() {
+
+        // 処理なし
+    }
+
+    /**
      * readRecordFile のテスト - 正常系:日シートと「リスト」シートを読み、月シートは読まない
      *
      * @since 0.2.0
@@ -197,7 +197,7 @@ public class DiaryRecordExcelDaoImplTest {
         Assertions.assertEquals(Double.valueOf(1d), row1.get(0).getNumericValue());
         Assertions.assertEquals("9:00", row1.get(1).getTextValue());
         Assertions.assertEquals("true", row1.get(2).getTextValue());
-        Assertions.assertEquals(1d / 24d, row1.get(3).getNumericValue().doubleValue(), 1e-9);
+        Assertions.assertEquals(1d / 24d, row1.get(3).getNumericValue(), 1e-9);
         Assertions.assertTrue(row1.get(4).isBlank(), "エラーのセルは空");
         Assertions.assertEquals(4, rows.get(1).getRowNumber());
         Assertions.assertTrue(row3.get(0).isBlank(), "空白だけの文字列は空");

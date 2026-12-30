@@ -90,6 +90,43 @@ public class DiaryRecordLoadLogicImpl implements DiaryRecordLoadLogic {
     }
 
     /**
+     * ファイルごとの「リスト」シートの選択肢を見出しごとにまとめる。新しいファイルの並びを先に置く。
+     *
+     * @since 0.2.0
+     *
+     * @param fileModels
+     *                   ファイルごとの読み込み結果（古い順）
+     *
+     * @return 見出しごとの選択肢の一覧
+     */
+    private static List<DiaryRecordChoiceListModel> mergeChoiceLists(final List<DiaryRecordFileModel> fileModels) {
+
+        final Map<String, Set<String>> merged = new LinkedHashMap<>();
+
+        for (int i = fileModels.size() - 1; i >= 0; i--) {
+
+            for (final DiaryRecordChoiceListModel choiceList : fileModels.get(i).getChoiceLists()) {
+
+                merged.computeIfAbsent(choiceList.getHeader(), header -> new LinkedHashSet<>())
+                    .addAll(choiceList.getValues());
+
+            }
+
+        }
+
+        final List<DiaryRecordChoiceListModel> result = new ArrayList<>();
+
+        for (final Map.Entry<String, Set<String>> entry : merged.entrySet()) {
+
+            result.add(new DiaryRecordChoiceListModel(entry.getKey(), new ArrayList<>(entry.getValue())));
+
+        }
+
+        return result;
+
+    }
+
+    /**
      * 例外のメッセージを返す。無いときは例外のクラス名とする。
      *
      * @since 0.2.0
@@ -227,8 +264,8 @@ public class DiaryRecordLoadLogicImpl implements DiaryRecordLoadLogic {
             // 走査に失敗した場合
 
             // エラーだけ返す
-            final DiaryTypeErrorModel error = new DiaryTypeErrorModel(rootDir.toString(),
-                DiaryRecordLoadLogicImpl.toMessage(e));
+            final DiaryTypeErrorModel error
+                = new DiaryTypeErrorModel(rootDir.toString(), DiaryRecordLoadLogicImpl.toMessage(e));
             result = new DiaryRecordLoadModel(0, List.of(), List.of(), List.of(error));
             return result;
 
@@ -241,10 +278,9 @@ public class DiaryRecordLoadLogicImpl implements DiaryRecordLoadLogic {
 
         }).toList();
 
-        final List<DiaryRecordFileModel> fileModels = targets.parallelStream()
-            .map(file -> this.readFile(rootDir, file))
-            .sorted(Comparator.comparing(DiaryRecordFileModel::getYearMonth)
-                .thenComparing(DiaryRecordFileModel::getRelativePath))
+        final List<DiaryRecordFileModel> fileModels = targets
+            .parallelStream().map(file -> this.readFile(rootDir, file)).sorted(Comparator
+                .comparing(DiaryRecordFileModel::getYearMonth).thenComparing(DiaryRecordFileModel::getRelativePath))
             .toList();
 
         final List<DiaryRecordModel>    records = new ArrayList<>();
@@ -267,45 +303,8 @@ public class DiaryRecordLoadLogicImpl implements DiaryRecordLoadLogic {
         }
 
         records.sort(Comparator.comparing(DiaryRecordModel::getDate));
-        result = new DiaryRecordLoadModel(targets.size(), records, DiaryRecordLoadLogicImpl.mergeChoiceLists(fileModels),
-            errors);
-        return result;
-
-    }
-
-    /**
-     * ファイルごとの「リスト」シートの選択肢を見出しごとにまとめる。新しいファイルの並びを先に置く。
-     *
-     * @since 0.2.0
-     *
-     * @param fileModels
-     *                   ファイルごとの読み込み結果（古い順）
-     *
-     * @return 見出しごとの選択肢の一覧
-     */
-    private static List<DiaryRecordChoiceListModel> mergeChoiceLists(final List<DiaryRecordFileModel> fileModels) {
-
-        final Map<String, Set<String>> merged = new LinkedHashMap<>();
-
-        for (int i = fileModels.size() - 1; i >= 0; i--) {
-
-            for (final DiaryRecordChoiceListModel choiceList : fileModels.get(i).getChoiceLists()) {
-
-                merged.computeIfAbsent(choiceList.getHeader(), header -> new LinkedHashSet<>())
-                    .addAll(choiceList.getValues());
-
-            }
-
-        }
-
-        final List<DiaryRecordChoiceListModel> result = new ArrayList<>();
-
-        for (final Map.Entry<String, Set<String>> entry : merged.entrySet()) {
-
-            result.add(new DiaryRecordChoiceListModel(entry.getKey(), new ArrayList<>(entry.getValue())));
-
-        }
-
+        result = new DiaryRecordLoadModel(targets.size(), records,
+            DiaryRecordLoadLogicImpl.mergeChoiceLists(fileModels), errors);
         return result;
 
     }

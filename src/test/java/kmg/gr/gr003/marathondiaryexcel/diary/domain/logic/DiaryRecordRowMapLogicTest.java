@@ -36,13 +36,18 @@ public class DiaryRecordRowMapLogicTest {
     private static final YearMonth YEAR_MONTH = YearMonth.of(2026, 2);
 
     /**
-     * デフォルトコンストラクタ
+     * テスト対象を作る。
      *
      * @since 0.2.0
+     *
+     * @return テスト対象
      */
-    public DiaryRecordRowMapLogicTest() {
+    private static DiaryRecordRowMapLogic newTarget() {
 
-        // 処理なし
+        final DiaryRecordRowMapLogic result
+            = new DiaryRecordRowMapLogic(new DiaryTypeClassifyLogic(), new DiaryFormatHeaderRules());
+        return result;
+
     }
 
     /**
@@ -57,7 +62,7 @@ public class DiaryRecordRowMapLogicTest {
      */
     private static DiaryRecordCellDto num(final double value) {
 
-        final DiaryRecordCellDto result = new DiaryRecordCellDto(Double.valueOf(value), null);
+        final DiaryRecordCellDto result = new DiaryRecordCellDto(value, null);
         return result;
 
     }
@@ -80,18 +85,13 @@ public class DiaryRecordRowMapLogicTest {
     }
 
     /**
-     * テスト対象を作る。
+     * デフォルトコンストラクタ
      *
      * @since 0.2.0
-     *
-     * @return テスト対象
      */
-    private static DiaryRecordRowMapLogic newTarget() {
+    public DiaryRecordRowMapLogicTest() {
 
-        final DiaryRecordRowMapLogic result = new DiaryRecordRowMapLogic(new DiaryTypeClassifyLogic(),
-            new DiaryFormatHeaderRules());
-        return result;
-
+        // 処理なし
     }
 
     /**
@@ -106,8 +106,8 @@ public class DiaryRecordRowMapLogicTest {
         final DiaryRecordRowMapLogic testTarget = DiaryRecordRowMapLogicTest.newTarget();
 
         /* テスト対象の実行 */
-        final Map<DiaryRecordColumnTypes, Integer> testResult = testTarget
-            .resolveColumnIndexes(List.of("番号", "初め", "", "日付", "内容", "内容"));
+        final Map<DiaryRecordColumnTypes, Integer> testResult
+            = testTarget.resolveColumnIndexes(List.of("番号", "初め", "", "日付", "内容", "内容"));
 
         /* 検証の実施 */
         Assertions.assertEquals(Integer.valueOf(0), testResult.get(DiaryRecordColumnTypes.NUMBER));
@@ -175,8 +175,8 @@ public class DiaryRecordRowMapLogicTest {
             List.of(numeric, textual, notData, onlyText));
 
         /* テスト対象の実行 */
-        final List<DiaryRecordModel> testResult = testTarget.toRecords("2026年/a.xlsx",
-            DiaryRecordRowMapLogicTest.YEAR_MONTH, sheet);
+        final List<DiaryRecordModel> testResult
+            = testTarget.toRecords("2026年/a.xlsx", DiaryRecordRowMapLogicTest.YEAR_MONTH, sheet);
 
         /* 検証の準備 */
         final DiaryRecordModel first  = testResult.get(0);
@@ -224,8 +224,8 @@ public class DiaryRecordRowMapLogicTest {
             List.of(new DiaryRecordRowDto(2, List.of(DiaryRecordRowMapLogicTest.num(1)))));
 
         /* テスト対象の実行 */
-        final List<DiaryRecordModel> testResult = testTarget.toRecords("a.xlsx", DiaryRecordRowMapLogicTest.YEAR_MONTH,
-            sheet);
+        final List<DiaryRecordModel> testResult
+            = testTarget.toRecords("a.xlsx", DiaryRecordRowMapLogicTest.YEAR_MONTH, sheet);
 
         /* 検証の実施 */
         Assertions.assertEquals(List.of(), testResult);

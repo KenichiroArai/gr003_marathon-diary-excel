@@ -70,8 +70,7 @@ public class DiaryTypesResponseTest {
         Assertions.assertEquals("e.xlsx", error.getPath());
         Assertions.assertTrue(error.getSheetNames().isEmpty());
         Assertions.assertTrue(item.getFileHints().isEmpty());
-        final DiaryTypeFileHintDto hint
-            = new DiaryTypeFileHintDto("a.xlsx", "ヘッダが基準と違う", "1", 1, 2, "開始");
+        final DiaryTypeFileHintDto hint = new DiaryTypeFileHintDto("a.xlsx", "ヘッダが基準と違う", "1", 1, 2, "開始");
         Assertions.assertEquals("a.xlsx", hint.getPath());
         Assertions.assertEquals("ヘッダが基準と違う", hint.getReason());
         Assertions.assertEquals("1", hint.getSheetName());
@@ -114,8 +113,7 @@ public class DiaryTypesResponseTest {
         Assertions.assertNull(fileModel.getSequenceFormulaMissingSheetName());
         Assertions.assertNull(fileModel.getSequenceFormulaMissingRow());
         Assertions.assertNull(fileModel.getSequenceFormulaMissingColumn());
-        final DiaryTypeFileHintModel hintModel
-            = new DiaryTypeFileHintModel("a.xlsx", "連番の数式が無い", "1", 2, 6, "連番");
+        final DiaryTypeFileHintModel hintModel = new DiaryTypeFileHintModel("a.xlsx", "連番の数式が無い", "1", 2, 6, "連番");
         Assertions.assertEquals("a.xlsx", hintModel.getPath());
         Assertions.assertEquals("連番の数式が無い", hintModel.getReason());
         Assertions.assertEquals("1", hintModel.getSheetName());
@@ -125,8 +123,7 @@ public class DiaryTypesResponseTest {
         final DiaryTypeGroupModel hinted = new DiaryTypeGroupModel("T1", DaySheetNamingTypes.NUMBER, List.of("番号"), 1,
             2010, 2011, Map.of("xlsx", 1), List.of("a.xlsx"), 1, List.of("a.xlsx"), List.of(hintModel));
         Assertions.assertEquals(1, hinted.getFileHints().size());
-        final DiaryExcelDaySheetModel daySheet
-            = new DiaryExcelDaySheetModel("1", List.of("番号"), List.of(1));
+        final DiaryExcelDaySheetModel daySheet = new DiaryExcelDaySheetModel("1", List.of("番号"), List.of(1));
         Assertions.assertEquals("1", daySheet.getSheetName());
         Assertions.assertEquals(List.of("番号"), daySheet.getRawHeaders());
         Assertions.assertEquals(List.of(1), daySheet.getHeaderColumns());

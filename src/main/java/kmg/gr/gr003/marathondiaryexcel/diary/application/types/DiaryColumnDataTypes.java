@@ -43,16 +43,14 @@ public enum DiaryColumnDataTypes implements KmgCmnTypes<String> {
      *
      * @since 0.2.0
      */
-    INTEGER("整数", "Integer", "番号・連番などの整数",
-        List.of(DiaryAnalysisTypes.STATISTICS, DiaryAnalysisTypes.HISTOGRAM)),
+    INTEGER("整数", "Integer", "番号・連番などの整数", List.of(DiaryAnalysisTypes.STATISTICS, DiaryAnalysisTypes.HISTOGRAM)),
 
     /**
      * 時刻
      *
      * @since 0.2.0
      */
-    TIME("時刻", "Time", "開始・終了などの時刻（分で持つ）",
-        List.of(DiaryAnalysisTypes.HOUR_OF_DAY, DiaryAnalysisTypes.STATISTICS)),
+    TIME("時刻", "Time", "開始・終了などの時刻（分で持つ）", List.of(DiaryAnalysisTypes.HOUR_OF_DAY, DiaryAnalysisTypes.STATISTICS)),
 
     /**
      * 時間

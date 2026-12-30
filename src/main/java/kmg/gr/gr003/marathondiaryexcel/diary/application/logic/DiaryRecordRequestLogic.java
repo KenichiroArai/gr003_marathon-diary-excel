@@ -285,8 +285,8 @@ public class DiaryRecordRequestLogic {
         final YearMonth parsedTo   = DiaryRecordRequestLogic.parseYearMonth(toText);
         final YearMonth parsedFrom = DiaryRecordRequestLogic.parseYearMonth(fromText);
         final YearMonth rawTo      = parsedTo == null ? latest : parsedTo;
-        final YearMonth rawFrom    = parsedFrom == null
-            ? rawTo.minusMonths(this.properties.getDefaultMonthCount() - 1L) : parsedFrom;
+        final YearMonth rawFrom    = parsedFrom == null ? rawTo.minusMonths(this.properties.getDefaultMonthCount() - 1L)
+            : parsedFrom;
         final boolean   reversed   = rawFrom.isAfter(rawTo);
         final YearMonth from       = reversed ? rawTo : rawFrom;
         final YearMonth to         = reversed ? rawFrom : rawTo;
@@ -305,9 +305,9 @@ public class DiaryRecordRequestLogic {
      */
     public DiaryAnalysisSettingsModel toAnalysisSettings() {
 
-        final DiaryAnalysisSettingsModel result = new DiaryAnalysisSettingsModel(this.properties.getFrequencyTopN(),
-            this.properties.getPieMaxSlices(), this.properties.getHistogramBinCount(),
-            this.properties.getTopicDelimiter());
+        final DiaryAnalysisSettingsModel result
+            = new DiaryAnalysisSettingsModel(this.properties.getFrequencyTopN(), this.properties.getPieMaxSlices(),
+                this.properties.getHistogramBinCount(), this.properties.getTopicDelimiter());
         return result;
 
     }
@@ -348,9 +348,8 @@ public class DiaryRecordRequestLogic {
         final DiaryRecordConditionModel result = new DiaryRecordConditionModel(
             DiaryRecordRequestLogic.parseDate(request.getDateFrom()),
             DiaryRecordRequestLogic.parseDate(request.getDateTo()),
-            DiaryRecordRequestLogic.splitKeywords(request.getKeyword()), choiceFilters,
-            request.getMinDurationMinutes(), request.getMaxDurationMinutes(),
-            DiaryRecordColumnTypes.getEnum(request.getSortColumnKey()),
+            DiaryRecordRequestLogic.splitKeywords(request.getKeyword()), choiceFilters, request.getMinDurationMinutes(),
+            request.getMaxDurationMinutes(), DiaryRecordColumnTypes.getEnum(request.getSortColumnKey()),
             DiarySortOrderTypes.getEnum(request.getSortOrderKey()));
         return result;
 

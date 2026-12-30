@@ -83,7 +83,7 @@ public class DiaryAnalysisControllerTest {
             new DiaryRecordOptionDto("Category", "カテゴリ"), "Category", new DiaryRecordOptionDto("Frequency", "値ごとの集計"),
             new DiaryRecordOptionDto("Month", "月"), "Pie", List.of(new DiaryAnalysisSummaryItemDto("件数", "2")),
             List.of(new DiaryAnalysisRowDto("カテゴリA", 2L, 90L, 1d, Boolean.TRUE)),
-            List.of(new DiaryAnalysisSeriesDto("カテゴリA", List.of(Long.valueOf(90L)))), List.of());
+            List.of(new DiaryAnalysisSeriesDto("カテゴリA", List.of(90L))), List.of());
         Mockito.when(this.diaryAnalysisService.analyze(ArgumentMatchers.any())).thenReturn(response);
         final String body = """
             {"condition":{"fromYearMonth":"2026-01","keyword":"作業X"},
@@ -91,8 +91,9 @@ public class DiaryAnalysisControllerTest {
             """;
 
         /* テスト対象の実行 */
-        final MvcResult testResult = this.mockMvc.perform(MockMvcRequestBuilders.post("/api/diary/analysis")
-            .contentType(MediaType.APPLICATION_JSON).content(body)).andReturn();
+        final MvcResult testResult = this.mockMvc.perform(
+            MockMvcRequestBuilders.post("/api/diary/analysis").contentType(MediaType.APPLICATION_JSON).content(body))
+            .andReturn();
 
         /* 検証の準備 */
         final int                                  actualStatus  = testResult.getResponse().getStatus();
@@ -136,8 +137,9 @@ public class DiaryAnalysisControllerTest {
         Mockito.when(this.diaryAnalysisService.analyze(ArgumentMatchers.any())).thenReturn(response);
 
         /* テスト対象の実行 */
-        final MvcResult testResult = this.mockMvc.perform(MockMvcRequestBuilders.post("/api/diary/analysis")
-            .contentType(MediaType.APPLICATION_JSON).content("{}")).andReturn();
+        final MvcResult testResult = this.mockMvc.perform(
+            MockMvcRequestBuilders.post("/api/diary/analysis").contentType(MediaType.APPLICATION_JSON).content("{}"))
+            .andReturn();
 
         /* 検証の準備 */
         final int                                  actualStatus = testResult.getResponse().getStatus();

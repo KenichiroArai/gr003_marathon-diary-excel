@@ -79,7 +79,8 @@ public class MarathonDiaryExcelApplicationTest {
 
             /* 検証の実施 */
             testMockEnv.verify(EnvFileLoader::load);
-            testMockSpringApplication.verify(() -> SpringApplication.run(MarathonDiaryExcelApplication.class, expectedArgs));
+            testMockSpringApplication
+                .verify(() -> SpringApplication.run(MarathonDiaryExcelApplication.class, expectedArgs));
 
         }
 

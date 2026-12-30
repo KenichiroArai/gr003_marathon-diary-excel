@@ -290,20 +290,6 @@ public class DiaryRecordSearchResponse {
     }
 
     /**
-     * 読み込んだ範囲の終了の年月を返す。
-     *
-     * @since 0.2.0
-     *
-     * @return 年月（yyyy-MM）
-     */
-    public String getToYearMonth() {
-
-        final String result = this.toYearMonth;
-        return result;
-
-    }
-
-    /**
      * 条件に合う行の時間の合計を返す。
      *
      * @since 0.2.0
@@ -313,6 +299,20 @@ public class DiaryRecordSearchResponse {
     public long getTotalDurationMinutes() {
 
         final long result = this.totalDurationMinutes;
+        return result;
+
+    }
+
+    /**
+     * 読み込んだ範囲の終了の年月を返す。
+     *
+     * @since 0.2.0
+     *
+     * @return 年月（yyyy-MM）
+     */
+    public String getToYearMonth() {
+
+        final String result = this.toYearMonth;
         return result;
 
     }

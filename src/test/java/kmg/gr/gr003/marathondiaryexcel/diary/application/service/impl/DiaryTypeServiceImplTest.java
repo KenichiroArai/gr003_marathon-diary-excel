@@ -84,8 +84,7 @@ public class DiaryTypeServiceImplTest {
         final Path                   root       = Path.of("D:/diary");
         final DiaryPropertiesModel   properties = new DiaryPropertiesModel(root.toString(), 0);
         final DiaryTypeSurveyLogic   logic      = Mockito.mock(DiaryTypeSurveyLogic.class);
-        final DiaryTypeFileHintModel hint       = new DiaryTypeFileHintModel("a.xlsx", "連番の数式が無い", "1",
-            2, 6, "連番");
+        final DiaryTypeFileHintModel hint       = new DiaryTypeFileHintModel("a.xlsx", "連番の数式が無い", "1", 2, 6, "連番");
         final DiaryTypeGroupModel    group      = new DiaryTypeGroupModel("T1", DaySheetNamingTypes.NUMBER,
             List.of("番号", "開始"), 1, 2011, 2011, Map.of("xlsx", 1), List.of("a.xlsx"), 1, List.of("a.xlsx"),
             List.of(hint));

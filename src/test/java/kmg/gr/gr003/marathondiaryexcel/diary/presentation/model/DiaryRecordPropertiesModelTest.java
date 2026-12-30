@@ -59,7 +59,7 @@ public class DiaryRecordPropertiesModelTest {
     public void testConstructor_semiClamp() {
 
         /* テスト対象の実行 */
-        final DiaryRecordPropertiesModel testResult = new DiaryRecordPropertiesModel(3, 0, 0, 0, 0, -1, 0, "");
+        final DiaryRecordPropertiesModel testResult    = new DiaryRecordPropertiesModel(3, 0, 0, 0, 0, -1, 0, "");
         final DiaryRecordPropertiesModel nullDelimiter = new DiaryRecordPropertiesModel(1, 1, 1, 1, 1, 1, 1, null);
 
         /* 検証の実施 */

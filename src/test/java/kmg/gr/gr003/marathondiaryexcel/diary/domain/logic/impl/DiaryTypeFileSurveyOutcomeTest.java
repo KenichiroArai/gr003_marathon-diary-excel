@@ -69,8 +69,8 @@ public class DiaryTypeFileSurveyOutcomeTest {
     public void testConstructor_normalSuccess() {
 
         /* テスト対象の実行 */
-        final DiaryTypeFileSurveyOutcome testTarget = new DiaryTypeFileSurveyOutcome("a.xlsx", "xlsx", List.of("番号"),
-            DaySheetNamingTypes.NUMBER, "fp", 2010);
+        final DiaryTypeFileSurveyOutcome testTarget
+            = new DiaryTypeFileSurveyOutcome("a.xlsx", "xlsx", List.of("番号"), DaySheetNamingTypes.NUMBER, "fp", 2010);
 
         /* 検証の実施 */
         Assertions.assertTrue(testTarget.isSuccess());
@@ -92,9 +92,8 @@ public class DiaryTypeFileSurveyOutcomeTest {
             DaySheetNamingTypes.NUMBER, "fp", 2010, true);
         Assertions.assertTrue(missing.isSequenceFormulaMissing());
 
-        final DiaryTypeFileSurveyOutcome located
-            = new DiaryTypeFileSurveyOutcome("a.xlsx", "xlsx", List.of("番号"), DaySheetNamingTypes.NUMBER, "fp",
-                2010, true, List.of("1"), List.of(), "1", 2, 6);
+        final DiaryTypeFileSurveyOutcome located = new DiaryTypeFileSurveyOutcome("a.xlsx", "xlsx", List.of("番号"),
+            DaySheetNamingTypes.NUMBER, "fp", 2010, true, List.of("1"), List.of(), "1", 2, 6);
         Assertions.assertEquals("1", located.getSequenceFormulaMissingSheetName());
         Assertions.assertEquals(Integer.valueOf(2), located.getSequenceFormulaMissingRow());
         Assertions.assertEquals(Integer.valueOf(6), located.getSequenceFormulaMissingColumn());

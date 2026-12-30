@@ -93,17 +93,17 @@ public class DiaryAnalysisServiceImpl implements DiaryAnalysisService {
      * @since 0.2.0
      *
      * @param query
-     *                    取り出した結果
+     *                     取り出した結果
      * @param column
-     *                    列
+     *                     列
      * @param analysisType
-     *                    分析の種類
+     *                     分析の種類
      * @param granularity
-     *                    推移の粒度
+     *                     推移の粒度
      * @param analysis
-     *                    分析の結果
+     *                     分析の結果
      * @param errors
-     *                    エラー
+     *                     エラー
      *
      * @return レスポンス
      */
@@ -137,14 +137,14 @@ public class DiaryAnalysisServiceImpl implements DiaryAnalysisService {
 
         }
 
-        final DiaryAnalysisResponse result = new DiaryAnalysisResponse(
-            DiaryRecordQueryLogic.toYearMonthText(query.getRange().getFrom()),
-            DiaryRecordQueryLogic.toYearMonthText(query.getRange().getTo()), query.getFileCount(),
-            query.getMatchedRecords().size(), new DiaryRecordOptionDto(column.getKey(), column.getDisplayName()),
-            column.getDataType().getKey(),
-            new DiaryRecordOptionDto(analysisType.getKey(), analysisType.getDisplayName()),
-            new DiaryRecordOptionDto(granularity.getKey(), granularity.getDisplayName()),
-            analysis.getChartType().getKey(), summary, rows, series, errors);
+        final DiaryAnalysisResponse result
+            = new DiaryAnalysisResponse(DiaryRecordQueryLogic.toYearMonthText(query.getRange().getFrom()),
+                DiaryRecordQueryLogic.toYearMonthText(query.getRange().getTo()), query.getFileCount(),
+                query.getMatchedRecords().size(), new DiaryRecordOptionDto(column.getKey(), column.getDisplayName()),
+                column.getDataType().getKey(),
+                new DiaryRecordOptionDto(analysisType.getKey(), analysisType.getDisplayName()),
+                new DiaryRecordOptionDto(granularity.getKey(), granularity.getDisplayName()),
+                analysis.getChartType().getKey(), summary, rows, series, errors);
         return result;
 
     }
@@ -234,8 +234,8 @@ public class DiaryAnalysisServiceImpl implements DiaryAnalysisService {
 
         }
 
-        final DiaryAnalysisResponse result = DiaryAnalysisServiceImpl.toResponse(query, column, analysisType,
-            granularity, analysis, errors);
+        final DiaryAnalysisResponse result
+            = DiaryAnalysisServiceImpl.toResponse(query, column, analysisType, granularity, analysis, errors);
 
         final long elapsedMillis = System.currentTimeMillis() - startMillis;
         DiaryAnalysisServiceImpl.LOGGER.info("日記分析: column={} type={} matched={} errors={} elapsedMs={}", //$NON-NLS-1$

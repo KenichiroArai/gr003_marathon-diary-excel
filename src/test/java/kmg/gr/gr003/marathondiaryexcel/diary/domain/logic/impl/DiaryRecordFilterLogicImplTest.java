@@ -31,24 +31,24 @@ public class DiaryRecordFilterLogicImplTest {
      *
      * @since 0.2.0
      */
-    private static final DiaryRecordModel DAY1 = DiaryRecordFilterLogicImplTest.record(1, Long.valueOf(60L), "#0001",
-        "カテゴリA", "作業X　テスト内容");
+    private static final DiaryRecordModel DAY1
+        = DiaryRecordFilterLogicImplTest.record(1, 60L, "#0001", "カテゴリA", "作業X　テスト内容");
 
     /**
      * 2 日目の行（カテゴリB、時間なし）
      *
      * @since 0.2.0
      */
-    private static final DiaryRecordModel DAY2 = DiaryRecordFilterLogicImplTest.record(2, null, null, "カテゴリB",
-        "作業Y　Review");
+    private static final DiaryRecordModel DAY2
+        = DiaryRecordFilterLogicImplTest.record(2, null, null, "カテゴリB", "作業Y　Review");
 
     /**
      * 3 日目の行（カテゴリなし、30 分）
      *
      * @since 0.2.0
      */
-    private static final DiaryRecordModel DAY3 = DiaryRecordFilterLogicImplTest.record(3, Long.valueOf(30L), null,
-        null, "作業X　確認");
+    private static final DiaryRecordModel DAY3
+        = DiaryRecordFilterLogicImplTest.record(3, 30L, null, null, "作業X　確認");
 
     /**
      * 全ての行
@@ -57,16 +57,6 @@ public class DiaryRecordFilterLogicImplTest {
      */
     private static final List<DiaryRecordModel> RECORDS = List.of(DiaryRecordFilterLogicImplTest.DAY1,
         DiaryRecordFilterLogicImplTest.DAY2, DiaryRecordFilterLogicImplTest.DAY3);
-
-    /**
-     * デフォルトコンストラクタ
-     *
-     * @since 0.2.0
-     */
-    public DiaryRecordFilterLogicImplTest() {
-
-        // 処理なし
-    }
 
     /**
      * 条件を作る。
@@ -119,9 +109,8 @@ public class DiaryRecordFilterLogicImplTest {
     private static DiaryRecordModel record(final int day, final Long duration, final String ticketNumber,
         final String category, final String content) {
 
-        final DiaryRecordModel result = new DiaryRecordModel(LocalDate.of(2026, 1, day), "a.xlsx",
-            String.valueOf(day), 2, Long.valueOf(day), null, null, duration, ticketNumber, category, null, content,
-            null);
+        final DiaryRecordModel result = new DiaryRecordModel(LocalDate.of(2026, 1, day), "a.xlsx", String.valueOf(day),
+            2, (long) day, null, null, duration, ticketNumber, category, null, content, null);
         return result;
 
     }
@@ -141,10 +130,20 @@ public class DiaryRecordFilterLogicImplTest {
     private static DiaryRecordConditionModel sortCondition(final DiaryRecordColumnTypes column,
         final DiarySortOrderTypes order) {
 
-        final DiaryRecordConditionModel result = new DiaryRecordConditionModel(null, null, List.of(), List.of(), null,
-            null, column, order);
+        final DiaryRecordConditionModel result
+            = new DiaryRecordConditionModel(null, null, List.of(), List.of(), null, null, column, order);
         return result;
 
+    }
+
+    /**
+     * デフォルトコンストラクタ
+     *
+     * @since 0.2.0
+     */
+    public DiaryRecordFilterLogicImplTest() {
+
+        // 処理なし
     }
 
     /**
@@ -159,8 +158,9 @@ public class DiaryRecordFilterLogicImplTest {
         final DiaryRecordFilterLogicImpl testTarget = new DiaryRecordFilterLogicImpl();
 
         /* テスト対象の実行 */
-        final List<String> testResult = testTarget.collectValues(List.of(DiaryRecordFilterLogicImplTest.DAY2,
-            DiaryRecordFilterLogicImplTest.DAY1, DiaryRecordFilterLogicImplTest.DAY3, DiaryRecordFilterLogicImplTest.DAY1),
+        final List<String> testResult = testTarget.collectValues(
+            List.of(DiaryRecordFilterLogicImplTest.DAY2, DiaryRecordFilterLogicImplTest.DAY1,
+                DiaryRecordFilterLogicImplTest.DAY3, DiaryRecordFilterLogicImplTest.DAY1),
             DiaryRecordColumnTypes.CATEGORY);
 
         /* 検証の実施 */
@@ -218,9 +218,9 @@ public class DiaryRecordFilterLogicImplTest {
         final List<DiaryRecordModel> toDay2   = testTarget.filter(DiaryRecordFilterLogicImplTest.RECORDS,
             DiaryRecordFilterLogicImplTest.condition(null, day2, List.of(), List.of(), null, null));
         final List<DiaryRecordModel> min45    = testTarget.filter(DiaryRecordFilterLogicImplTest.RECORDS,
-            DiaryRecordFilterLogicImplTest.condition(null, null, List.of(), List.of(), Long.valueOf(45L), null));
+            DiaryRecordFilterLogicImplTest.condition(null, null, List.of(), List.of(), 45L, null));
         final List<DiaryRecordModel> max45    = testTarget.filter(DiaryRecordFilterLogicImplTest.RECORDS,
-            DiaryRecordFilterLogicImplTest.condition(null, null, List.of(), List.of(), null, Long.valueOf(45L)));
+            DiaryRecordFilterLogicImplTest.condition(null, null, List.of(), List.of(), null, 45L));
 
         /* 検証の実施 */
         Assertions.assertEquals(DiaryRecordFilterLogicImplTest.RECORDS, all);

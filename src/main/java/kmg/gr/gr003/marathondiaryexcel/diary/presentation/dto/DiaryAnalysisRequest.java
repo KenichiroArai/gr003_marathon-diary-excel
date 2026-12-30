@@ -71,8 +71,8 @@ public class DiaryAnalysisRequest {
             // 無い場合
 
             // 条件なしにする
-            this.condition = new DiaryRecordSearchRequest(null, null, null, null, null, null, null, null, null, null,
-                null, null);
+            this.condition
+                = new DiaryRecordSearchRequest(null, null, null, null, null, null, null, null, null, null, null, null);
 
         } else {
 

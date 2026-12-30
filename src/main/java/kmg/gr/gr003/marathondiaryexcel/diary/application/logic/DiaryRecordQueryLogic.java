@@ -59,9 +59,9 @@ public class DiaryRecordQueryLogic {
     public static List<String> findListValues(final List<DiaryRecordChoiceListModel> choiceLists,
         final DiaryRecordColumnTypes column) {
 
-        final List<String> result = choiceLists.stream()
-            .filter(choiceList -> Objects.equals(choiceList.getHeader(), column.getLabel())).findFirst()
-            .map(DiaryRecordChoiceListModel::getValues).orElse(List.of());
+        final List<String> result
+            = choiceLists.stream().filter(choiceList -> Objects.equals(choiceList.getHeader(), column.getLabel()))
+                .findFirst().map(DiaryRecordChoiceListModel::getValues).orElse(List.of());
         return result;
 
     }
@@ -222,8 +222,8 @@ public class DiaryRecordQueryLogic {
 
         }
 
-        final DiaryRecordRangeModel range = this.requestLogic.resolveRange(yearMonths, request.getFromYearMonth(),
-            request.getToYearMonth());
+        final DiaryRecordRangeModel range
+            = this.requestLogic.resolveRange(yearMonths, request.getFromYearMonth(), request.getToYearMonth());
 
         /* 範囲が無いか */
         if (!range.isPresent()) {

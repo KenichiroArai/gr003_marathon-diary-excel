@@ -236,11 +236,11 @@ public class ArchitectureTest {
             .layer("EntryPoint").definedBy(ArchitectureTest.ROOT_PACKAGE).layer("Presentation")
             .definedBy("..diary.presentation..").layer("Application").definedBy("..diary.application..").layer("Domain")
             .definedBy("..diary.domain..").layer("Repository").definedBy("..diary.repository..")
-            .optionalLayer("Infrastructure").definedBy("kmg.gr.gr003.marathondiaryexcel.infrastructure..").whereLayer("EntryPoint")
-            .mayNotBeAccessedByAnyLayer().whereLayer("Presentation").mayOnlyBeAccessedByLayers("Application")
-            .whereLayer("Application").mayOnlyBeAccessedByLayers("Domain").whereLayer("Domain")
-            .mayOnlyBeAccessedByLayers("Repository").whereLayer("Repository").mayNotBeAccessedByAnyLayer()
-            .whereLayer("Infrastructure").mayNotAccessAnyLayer();
+            .optionalLayer("Infrastructure").definedBy("kmg.gr.gr003.marathondiaryexcel.infrastructure..")
+            .whereLayer("EntryPoint").mayNotBeAccessedByAnyLayer().whereLayer("Presentation")
+            .mayOnlyBeAccessedByLayers("Application").whereLayer("Application").mayOnlyBeAccessedByLayers("Domain")
+            .whereLayer("Domain").mayOnlyBeAccessedByLayers("Repository").whereLayer("Repository")
+            .mayNotBeAccessedByAnyLayer().whereLayer("Infrastructure").mayNotAccessAnyLayer();
 
         /* テスト対象の実行 */
         testRule.check(ArchitectureTest.classes);

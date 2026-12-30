@@ -425,8 +425,8 @@ public class DiaryTypeSurveyLogicImpl implements DiaryTypeSurveyLogic {
 
         // 先頭日シートへ案内する
         result = new DiaryTypeFileHintModel(snapshot.getRelativePath(),
-            DiaryTypeFileHintReasonTypes.HEADER.getDisplayName(), this.firstDaySheetName(snapshot), 1,
-            null, DiaryTypeSurveyLogicImpl.firstDifferentHeaderLabel(type.getHeaders(), baselineType.getHeaders()));
+            DiaryTypeFileHintReasonTypes.HEADER.getDisplayName(), this.firstDaySheetName(snapshot), 1, null,
+            DiaryTypeSurveyLogicImpl.firstDifferentHeaderLabel(type.getHeaders(), baselineType.getHeaders()));
         return result;
 
     }

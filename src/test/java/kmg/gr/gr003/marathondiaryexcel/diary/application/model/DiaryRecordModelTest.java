@@ -44,9 +44,9 @@ public class DiaryRecordModelTest {
         final LocalDate expectedDate = LocalDate.of(2026, 1, 2);
 
         /* 準備 */
-        final DiaryRecordModel testTarget = new DiaryRecordModel(expectedDate, "2026年/a.xlsx", "2", 3,
-            Long.valueOf(1L), Long.valueOf(540L), Long.valueOf(600L), Long.valueOf(60L), "#0001", "カテゴリA",
-            Long.valueOf(4L), "作業X　テスト内容", "完了");
+        final DiaryRecordModel testTarget
+            = new DiaryRecordModel(expectedDate, "2026年/a.xlsx", "2", 3, 1L, 540L,
+                600L, 60L, "#0001", "カテゴリA", 4L, "作業X　テスト内容", "完了");
 
         /* 検証の実施 */
         Assertions.assertEquals(expectedDate, testTarget.getDate());

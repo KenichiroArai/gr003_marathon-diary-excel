@@ -79,7 +79,8 @@ public class DiaryTypeSurveyLogicImplTest {
 
         final DiaryExcelFileDto result
             = new DiaryExcelFileDto(file, relative, "xlsx", List.of(sheetName), headers, sequenceMissing,
-                List.of(new kmg.gr.gr003.marathondiaryexcel.diary.domain.dto.DiaryExcelDaySheetDto(sheetName, headers, columns)),
+                List.of(new kmg.gr.gr003.marathondiaryexcel.diary.domain.dto.DiaryExcelDaySheetDto(sheetName, headers,
+                    columns)),
                 missingSheet, missingRow, missingColumn);
         return result;
 
@@ -658,8 +659,8 @@ public class DiaryTypeSurveyLogicImplTest {
                 List.of(
                     new kmg.gr.gr003.marathondiaryexcel.diary.domain.dto.DiaryExcelDaySheetDto("1", List.of("番号", "開始"),
                         List.of(1, 2)),
-                    new kmg.gr.gr003.marathondiaryexcel.diary.domain.dto.DiaryExcelDaySheetDto("2日", List.of("番号", "開始"),
-                        List.of(1, 2))),
+                    new kmg.gr.gr003.marathondiaryexcel.diary.domain.dto.DiaryExcelDaySheetDto("2日",
+                        List.of("番号", "開始"), List.of(1, 2))),
                 null, null, null));
         Mockito.when(dao.readExcelFile(root, named)).thenReturn(
             new DiaryExcelFileDto(named, "2010年/named.xlsx", "xlsx", List.of("7月", "1日"), List.of("番号", "開始")));
@@ -713,17 +714,16 @@ public class DiaryTypeSurveyLogicImplTest {
             List.of("番号", "開始"), List.of(1, 2), false, null, null, null));
         Mockito.when(dao.readExcelFile(root, header)).thenReturn(this.daySheetDto(header, "2010年/header.xlsx", "1",
             List.of("番号", "メモ"), List.of(1, 3), false, null, null, null));
-        Mockito.when(dao.readExcelFile(root, missing))
-            .thenReturn(this.daySheetDto(missing, "2011年/missing.xlsx", "1", List.of("番号", "開始"),
-                List.of(1, 2), true, "1", 4, 7));
+        Mockito.when(dao.readExcelFile(root, missing)).thenReturn(
+            this.daySheetDto(missing, "2011年/missing.xlsx", "1", List.of("番号", "開始"), List.of(1, 2), true, "1", 4, 7));
         Mockito.when(dao.readExcelFile(root, fallback)).thenReturn(this.daySheetDto(fallback, "2011年/fallback.xlsx",
             "1", List.of("番号", "開始"), List.of(1, 2), true, null, null, null));
         Mockito.when(dao.readExcelFile(root, later))
             .thenReturn(new DiaryExcelFileDto(later, "2010年/later.xlsx", "xlsx", List.of("1", "2"),
                 List.of("番号", "開始", "区分", "1.5"), false,
                 List.of(
-                    new kmg.gr.gr003.marathondiaryexcel.diary.domain.dto.DiaryExcelDaySheetDto("1", List.of("番号", "開始", "区分", "1.5"),
-                        List.of(1, 2, 4)),
+                    new kmg.gr.gr003.marathondiaryexcel.diary.domain.dto.DiaryExcelDaySheetDto("1",
+                        List.of("番号", "開始", "区分", "1.5"), List.of(1, 2, 4)),
                     new kmg.gr.gr003.marathondiaryexcel.diary.domain.dto.DiaryExcelDaySheetDto("2", List.of("番号", "開始"),
                         List.of(1, 2))),
                 null, null, null));

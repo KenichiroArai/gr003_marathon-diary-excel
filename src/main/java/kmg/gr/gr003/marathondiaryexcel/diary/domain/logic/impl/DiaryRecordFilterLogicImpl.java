@@ -38,8 +38,8 @@ public class DiaryRecordFilterLogicImpl implements DiaryRecordFilterLogic {
      *
      * @since 0.2.0
      */
-    private static final List<DiaryRecordColumnTypes> KEYWORD_COLUMNS = Arrays.stream(DiaryRecordColumnTypes.values())
-        .filter(DiaryRecordColumnTypes::isKeywordTarget).toList();
+    private static final List<DiaryRecordColumnTypes> KEYWORD_COLUMNS
+        = Arrays.stream(DiaryRecordColumnTypes.values()).filter(DiaryRecordColumnTypes::isKeywordTarget).toList();
 
     /**
      * 並び替えの比較を作る。空の値は並び順によらず後ろに置く。
@@ -47,9 +47,9 @@ public class DiaryRecordFilterLogicImpl implements DiaryRecordFilterLogic {
      * @since 0.2.0
      *
      * @param column
-     *                 列
+     *               列
      * @param order
-     *                 並び順
+     *               並び順
      *
      * @return 比較
      */
@@ -61,10 +61,10 @@ public class DiaryRecordFilterLogicImpl implements DiaryRecordFilterLogic {
         final Comparator<DiaryRecordModel> result = switch (column.getDataType()) {
 
             case DATE, INTEGER, TIME, DURATION -> Comparator.comparing(record -> record.getNumericValue(column),
-                Comparator.nullsLast(descending ? Comparator.<Long> reverseOrder() : Comparator.<Long> naturalOrder()));
+                Comparator.nullsLast(descending ? Comparator.<Long>reverseOrder() : Comparator.<Long>naturalOrder()));
 
             case NONE, CATEGORY, TEXT -> Comparator.comparing(record -> record.getTextValue(column), Comparator
-                .nullsLast(descending ? Comparator.<String> reverseOrder() : Comparator.<String> naturalOrder()));
+                .nullsLast(descending ? Comparator.<String>reverseOrder() : Comparator.<String>naturalOrder()));
 
         };
         return result;
@@ -240,8 +240,8 @@ public class DiaryRecordFilterLogicImpl implements DiaryRecordFilterLogic {
     @Override
     public List<String> collectValues(final List<DiaryRecordModel> records, final DiaryRecordColumnTypes column) {
 
-        final List<String> result = records.stream().map(record -> record.getTextValue(column))
-            .filter(Objects::nonNull).distinct().sorted().toList();
+        final List<String> result = records.stream().map(record -> record.getTextValue(column)).filter(Objects::nonNull)
+            .distinct().sorted().toList();
         return result;
 
     }
@@ -300,8 +300,8 @@ public class DiaryRecordFilterLogicImpl implements DiaryRecordFilterLogic {
             // ある場合
 
             // 並び替える（同じ値は読み込み順のまま）
-            result.sort(
-                DiaryRecordFilterLogicImpl.createComparator(condition.getSortColumn(), condition.getSortOrder()));
+            result
+                .sort(DiaryRecordFilterLogicImpl.createComparator(condition.getSortColumn(), condition.getSortOrder()));
 
         }
 

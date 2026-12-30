@@ -97,7 +97,44 @@ public class DiaryRecordRowMapLogic {
             // ある場合
 
             // その位置のセルを使う
-            result = row.getCells().get(index.intValue());
+            result = row.getCells().get(index);
+
+        }
+
+        return result;
+
+    }
+
+    /**
+     * 日記のデータ行か判定する。判定に使う列のいずれかが空でなければデータ行とする。
+     *
+     * @since 0.2.0
+     *
+     * @param row
+     *                行
+     * @param indexes
+     *                列ごとの位置
+     *
+     * @return データ行なら true
+     */
+    private static boolean isDataRow(final DiaryRecordRowDto row, final Map<DiaryRecordColumnTypes, Integer> indexes) {
+
+        boolean result = false;
+
+        for (final DiaryRecordColumnTypes column : DiaryRecordColumnTypes.values()) {
+
+            /* 判定に使う列か */
+            if (!column.isDataRowIndicator()) {
+
+                // 使わない場合
+
+                // 次の列へ
+                continue;
+
+            }
+
+            final DiaryRecordCellDto cell = DiaryRecordRowMapLogic.cellAt(row, indexes.get(column));
+            result = result || !cell.isBlank();
 
         }
 
@@ -125,7 +162,7 @@ public class DiaryRecordRowMapLogic {
             // 数値の場合
 
             // 四捨五入する
-            result = Long.valueOf(Math.round(cell.getNumericValue().doubleValue()));
+            result = Math.round(cell.getNumericValue());
             return result;
 
         }
@@ -177,7 +214,7 @@ public class DiaryRecordRowMapLogic {
             // 数値の場合
 
             // シリアル値を分にする
-            result = Long.valueOf(Math.round(cell.getNumericValue().doubleValue() * DiaryRecordRowMapLogic.MINUTES_PER_DAY));
+            result = Math.round(cell.getNumericValue().doubleValue() * DiaryRecordRowMapLogic.MINUTES_PER_DAY);
             return result;
 
         }
@@ -202,10 +239,54 @@ public class DiaryRecordRowMapLogic {
             // 時と分から分にする
             final long hours   = Long.parseLong(matcher.group(1));
             final long minutes = Long.parseLong(matcher.group(2));
-            result = Long.valueOf((hours * DiaryRecordRowMapLogic.MINUTES_PER_HOUR) + minutes);
+            result = (hours * DiaryRecordRowMapLogic.MINUTES_PER_HOUR) + minutes;
 
         }
 
+        return result;
+
+    }
+
+    /**
+     * 行の値を日記の行にする。
+     *
+     * @since 0.2.0
+     *
+     * @param relativePath
+     *                     ルートからの相対パス
+     * @param sheetName
+     *                     シート名
+     * @param date
+     *                     日付
+     * @param row
+     *                     行
+     * @param indexes
+     *                     列ごとの位置
+     *
+     * @return 日記の行
+     */
+    private static DiaryRecordModel toRecord(final String relativePath, final String sheetName, final LocalDate date,
+        final DiaryRecordRowDto row, final Map<DiaryRecordColumnTypes, Integer> indexes) {
+
+        final DiaryRecordModel result = new DiaryRecordModel(date, relativePath, sheetName, row.getRowNumber(),
+            DiaryRecordRowMapLogic
+                .toLong(DiaryRecordRowMapLogic.cellAt(row, indexes.get(DiaryRecordColumnTypes.NUMBER))),
+            DiaryRecordRowMapLogic
+                .toMinutes(DiaryRecordRowMapLogic.cellAt(row, indexes.get(DiaryRecordColumnTypes.START))),
+            DiaryRecordRowMapLogic
+                .toMinutes(DiaryRecordRowMapLogic.cellAt(row, indexes.get(DiaryRecordColumnTypes.END))),
+            DiaryRecordRowMapLogic
+                .toMinutes(DiaryRecordRowMapLogic.cellAt(row, indexes.get(DiaryRecordColumnTypes.DURATION))),
+            DiaryRecordRowMapLogic
+                .toText(DiaryRecordRowMapLogic.cellAt(row, indexes.get(DiaryRecordColumnTypes.TICKET_NUMBER))),
+            DiaryRecordRowMapLogic
+                .toText(DiaryRecordRowMapLogic.cellAt(row, indexes.get(DiaryRecordColumnTypes.CATEGORY))),
+            DiaryRecordRowMapLogic
+                .toLong(DiaryRecordRowMapLogic.cellAt(row, indexes.get(DiaryRecordColumnTypes.SEQUENCE))),
+            DiaryRecordRowMapLogic
+                .toText(DiaryRecordRowMapLogic.cellAt(row, indexes.get(DiaryRecordColumnTypes.CONTENT))),
+            DiaryRecordRowMapLogic
+                .toText(DiaryRecordRowMapLogic.cellAt(row, indexes.get(DiaryRecordColumnTypes.TICKET_STATUS))));
         return result;
 
     }
@@ -230,7 +311,7 @@ public class DiaryRecordRowMapLogic {
             // 数値の場合
 
             // 末尾の 0 を除いて文字列にする
-            result = BigDecimal.valueOf(cell.getNumericValue().doubleValue()).stripTrailingZeros().toPlainString();
+            result = BigDecimal.valueOf(cell.getNumericValue()).stripTrailingZeros().toPlainString();
 
         } else {
 
@@ -269,7 +350,8 @@ public class DiaryRecordRowMapLogic {
      * @param headerRules
      *                      ヘッダのルール
      */
-    public DiaryRecordRowMapLogic(final DiaryTypeClassifyLogic classifyLogic, final DiaryFormatHeaderRules headerRules) {
+    public DiaryRecordRowMapLogic(final DiaryTypeClassifyLogic classifyLogic,
+        final DiaryFormatHeaderRules headerRules) {
 
         this.classifyLogic = classifyLogic;
         this.headerRules = headerRules;
@@ -302,7 +384,7 @@ public class DiaryRecordRowMapLogic {
                     // 一致する場合
 
                     // 位置を覚える（右から見るため、最後に左の列が残る）
-                    result.put(column, Integer.valueOf(i));
+                    result.put(column, i);
 
                 }
 
@@ -407,81 +489,6 @@ public class DiaryRecordRowMapLogic {
 
         }
 
-        return result;
-
-    }
-
-    /**
-     * 日記のデータ行か判定する。判定に使う列のいずれかが空でなければデータ行とする。
-     *
-     * @since 0.2.0
-     *
-     * @param row
-     *                行
-     * @param indexes
-     *                列ごとの位置
-     *
-     * @return データ行なら true
-     */
-    private static boolean isDataRow(final DiaryRecordRowDto row, final Map<DiaryRecordColumnTypes, Integer> indexes) {
-
-        boolean result = false;
-
-        for (final DiaryRecordColumnTypes column : DiaryRecordColumnTypes.values()) {
-
-            /* 判定に使う列か */
-            if (!column.isDataRowIndicator()) {
-
-                // 使わない場合
-
-                // 次の列へ
-                continue;
-
-            }
-
-            final DiaryRecordCellDto cell = DiaryRecordRowMapLogic.cellAt(row, indexes.get(column));
-            result = result || !cell.isBlank();
-
-        }
-
-        return result;
-
-    }
-
-    /**
-     * 行の値を日記の行にする。
-     *
-     * @since 0.2.0
-     *
-     * @param relativePath
-     *                     ルートからの相対パス
-     * @param sheetName
-     *                     シート名
-     * @param date
-     *                     日付
-     * @param row
-     *                     行
-     * @param indexes
-     *                     列ごとの位置
-     *
-     * @return 日記の行
-     */
-    private static DiaryRecordModel toRecord(final String relativePath, final String sheetName, final LocalDate date,
-        final DiaryRecordRowDto row, final Map<DiaryRecordColumnTypes, Integer> indexes) {
-
-        final DiaryRecordModel result = new DiaryRecordModel(date, relativePath, sheetName, row.getRowNumber(),
-            DiaryRecordRowMapLogic.toLong(DiaryRecordRowMapLogic.cellAt(row, indexes.get(DiaryRecordColumnTypes.NUMBER))),
-            DiaryRecordRowMapLogic.toMinutes(DiaryRecordRowMapLogic.cellAt(row, indexes.get(DiaryRecordColumnTypes.START))),
-            DiaryRecordRowMapLogic.toMinutes(DiaryRecordRowMapLogic.cellAt(row, indexes.get(DiaryRecordColumnTypes.END))),
-            DiaryRecordRowMapLogic
-                .toMinutes(DiaryRecordRowMapLogic.cellAt(row, indexes.get(DiaryRecordColumnTypes.DURATION))),
-            DiaryRecordRowMapLogic
-                .toText(DiaryRecordRowMapLogic.cellAt(row, indexes.get(DiaryRecordColumnTypes.TICKET_NUMBER))),
-            DiaryRecordRowMapLogic.toText(DiaryRecordRowMapLogic.cellAt(row, indexes.get(DiaryRecordColumnTypes.CATEGORY))),
-            DiaryRecordRowMapLogic.toLong(DiaryRecordRowMapLogic.cellAt(row, indexes.get(DiaryRecordColumnTypes.SEQUENCE))),
-            DiaryRecordRowMapLogic.toText(DiaryRecordRowMapLogic.cellAt(row, indexes.get(DiaryRecordColumnTypes.CONTENT))),
-            DiaryRecordRowMapLogic
-                .toText(DiaryRecordRowMapLogic.cellAt(row, indexes.get(DiaryRecordColumnTypes.TICKET_STATUS))));
         return result;
 
     }

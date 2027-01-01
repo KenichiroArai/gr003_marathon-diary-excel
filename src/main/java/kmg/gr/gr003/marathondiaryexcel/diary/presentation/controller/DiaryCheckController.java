@@ -48,22 +48,28 @@ public class DiaryCheckController {
      * @since 0.3.0
      *
      * @param refresh
-     *                  キャッシュを捨てて読み直すか
+     *                    キャッシュを捨てて読み直すか
+     * @param year
+     *                    西暦。空ならすべて
+     * @param yearMonth
+     *                    年月。空ならすべて。年と両方あるときは年月を優先する
      * @param issueType
-     *                  不備の種類。空ならすべて
+     *                    不備の種類。空ならすべて
      * @param page
-     *                  ページ（1 始まり）
+     *                    ページ（1 始まり）
      * @param pageSize
-     *                  1 ページの件数
+     *                    1 ページの件数
      *
      * @return レスポンス
      */
     @GetMapping
     public DiaryCheckResponse check(@RequestParam(defaultValue = "false") final boolean refresh,
+        @RequestParam(required = false) final Integer year, @RequestParam(required = false) final String yearMonth,
         @RequestParam(required = false) final String issueType, @RequestParam(required = false) final Integer page,
         @RequestParam(required = false) final Integer pageSize) {
 
-        final DiaryCheckResponse result = this.diaryCheckService.check(refresh, issueType, page, pageSize);
+        final DiaryCheckResponse result
+            = this.diaryCheckService.check(refresh, year, yearMonth, issueType, page, pageSize);
         return result;
 
     }

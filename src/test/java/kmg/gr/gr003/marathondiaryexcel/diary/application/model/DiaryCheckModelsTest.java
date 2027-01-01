@@ -64,11 +64,12 @@ public class DiaryCheckModelsTest {
     public void testIssueModel_normalGetters() {
 
         /* 準備 */
-        final DiaryCheckIssueModel testTarget = new DiaryCheckIssueModel("2026年/a.xlsx", "1", 2, "Number", "番号",
-            "NumberMissing", "番号が無い", true);
+        final DiaryCheckIssueModel testTarget = new DiaryCheckIssueModel("2026年/a.xlsx", "2026-01", "1", 2, "Number",
+            "番号", "NumberMissing", "番号が無い", true);
 
         /* 検証の実施 */
         Assertions.assertEquals("2026年/a.xlsx", testTarget.getRelativePath());
+        Assertions.assertEquals("2026-01", testTarget.getYearMonth());
         Assertions.assertEquals("1", testTarget.getSheetName());
         Assertions.assertEquals(2, testTarget.getRowNumber());
         Assertions.assertEquals("Number", testTarget.getColumnKey());
@@ -92,7 +93,7 @@ public class DiaryCheckModelsTest {
             List.of(), true, 1, null, false);
         final DiaryCheckLoadModel   load   = new DiaryCheckLoadModel(List.of(file),
             List.of(new DiaryTypeErrorModel("b.xlsx", "読めない")), false);
-        final DiaryCheckIssueModel  issue  = new DiaryCheckIssueModel("2026年/a.xlsx", "1", 2, "Start", "開始",
+        final DiaryCheckIssueModel  issue  = new DiaryCheckIssueModel("2026年/a.xlsx", "2026-01", "1", 2, "Start", "開始",
             "StartMissing", "開始が無い", false);
         final DiaryCheckResultModel result = new DiaryCheckResultModel(1, List.of(issue), load.getErrors());
 

@@ -39,15 +39,21 @@ public class DiaryCheckDtosTest {
 
         /* 準備 */
         final DiaryCheckIssueTypeDto type  = new DiaryCheckIssueTypeDto("StartMissing", "開始が無い");
-        final DiaryCheckIssueDto     issue = new DiaryCheckIssueDto("2026年/a.xlsx", "1", 2, "Start", "開始", "StartMissing",
-            "開始が無い", false);
+        final DiaryCheckIssueDto     issue = new DiaryCheckIssueDto("2026年/a.xlsx", "2026-01", "1", 2, "Start", "開始",
+            "StartMissing", "開始が無い", false);
+        final DiaryCheckYearCountDto yearCount = new DiaryCheckYearCountDto(2026, 1);
+        final DiaryCheckYearMonthCountDto yearMonthCount = new DiaryCheckYearMonthCountDto("2026-01", 2026, 1);
+        final DiaryCheckIssueTypeCountDto typeCount
+            = new DiaryCheckIssueTypeCountDto("StartMissing", "開始が無い", 1);
         final DiaryCheckResponse     response
-            = new DiaryCheckResponse(1, 2, 1, 1, 1, 100, 1, true, List.of(type), List.of(issue), List.of());
+            = new DiaryCheckResponse(1, 2, 1, 1, 1, 100, 1, true, List.of(type), List.of(yearCount),
+                List.of(yearMonthCount), List.of(typeCount), List.of(issue), List.of());
 
         /* 検証の実施 */
         Assertions.assertEquals("StartMissing", type.getKey());
         Assertions.assertEquals("開始が無い", type.getDisplayName());
         Assertions.assertEquals("2026年/a.xlsx", issue.getRelativePath());
+        Assertions.assertEquals("2026-01", issue.getYearMonth());
         Assertions.assertEquals("1", issue.getSheetName());
         Assertions.assertEquals(2, issue.getRowNumber());
         Assertions.assertEquals("Start", issue.getColumnKey());
@@ -64,6 +70,17 @@ public class DiaryCheckDtosTest {
         Assertions.assertEquals(1, response.getPageCount());
         Assertions.assertTrue(response.isFromCache());
         Assertions.assertEquals(1, response.getIssueTypes().size());
+        Assertions.assertEquals(2026, yearCount.getYear());
+        Assertions.assertEquals(1, yearCount.getCount());
+        Assertions.assertEquals("2026-01", yearMonthCount.getYearMonth());
+        Assertions.assertEquals(2026, yearMonthCount.getYear());
+        Assertions.assertEquals(1, yearMonthCount.getCount());
+        Assertions.assertEquals("StartMissing", typeCount.getKey());
+        Assertions.assertEquals("開始が無い", typeCount.getDisplayName());
+        Assertions.assertEquals(1, typeCount.getCount());
+        Assertions.assertEquals(1, response.getYears().size());
+        Assertions.assertEquals(1, response.getYearMonths().size());
+        Assertions.assertEquals(1, response.getIssueTypeCounts().size());
         Assertions.assertEquals(1, response.getIssues().size());
         Assertions.assertTrue(response.getErrors().isEmpty());
 

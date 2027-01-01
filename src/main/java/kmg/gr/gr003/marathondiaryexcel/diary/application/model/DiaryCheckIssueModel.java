@@ -19,6 +19,13 @@ public class DiaryCheckIssueModel {
     private final String relativePath;
 
     /**
+     * ファイル名の年月（{@code yyyy-MM}）
+     *
+     * @since 0.3.0
+     */
+    private final String yearMonth;
+
+    /**
      * シート名。ファイル全体のときは空文字
      *
      * @since 0.3.0
@@ -74,6 +81,8 @@ public class DiaryCheckIssueModel {
      *
      * @param relativePath
      *                     ルートからの相対パス
+     * @param yearMonth
+     *                     ファイル名の年月（{@code yyyy-MM}）
      * @param sheetName
      *                     シート名
      * @param rowNumber
@@ -89,11 +98,12 @@ public class DiaryCheckIssueModel {
      * @param inProgress
      *                     作業中の行か
      */
-    public DiaryCheckIssueModel(final String relativePath, final String sheetName, final int rowNumber,
-        final String columnKey, final String columnLabel, final String issueType, final String reason,
-        final boolean inProgress) {
+    public DiaryCheckIssueModel(final String relativePath, final String yearMonth, final String sheetName,
+        final int rowNumber, final String columnKey, final String columnLabel, final String issueType,
+        final String reason, final boolean inProgress) {
 
         this.relativePath = relativePath;
+        this.yearMonth = yearMonth;
         this.sheetName = sheetName;
         this.rowNumber = rowNumber;
         this.columnKey = columnKey;
@@ -198,6 +208,20 @@ public class DiaryCheckIssueModel {
     public String getSheetName() {
 
         final String result = this.sheetName;
+        return result;
+
+    }
+
+    /**
+     * ファイル名の年月を返す。
+     *
+     * @since 0.3.0
+     *
+     * @return 年月（{@code yyyy-MM}）
+     */
+    public String getYearMonth() {
+
+        final String result = this.yearMonth;
         return result;
 
     }

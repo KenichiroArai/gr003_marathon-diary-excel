@@ -76,11 +76,13 @@ public class DiaryCheckControllerTest {
         /* 準備 */
         final DiaryCheckResponse response = new DiaryCheckResponse(1, 2, 1, 1, 1, 100, 1, false,
             List.of(new DiaryCheckIssueTypeDto("TicketStatusNotDone", "チケット状態が済みではない")),
-            List.of(new DiaryCheckIssueDto("2026年/マラソン日記_2026年01月.xlsx", "1", 2, "TicketStatus", "チケット状態",
+            List.of(), List.of(), List.of(),
+            List.of(new DiaryCheckIssueDto("2026年/マラソン日記_2026年01月.xlsx", "2026-01", "1", 2, "TicketStatus", "チケット状態",
                 "TicketStatusNotDone", "チケット状態が済みではありません", false)),
             List.of());
         Mockito.when(this.diaryCheckService.check(ArgumentMatchers.anyBoolean(), ArgumentMatchers.any(),
-            ArgumentMatchers.any(), ArgumentMatchers.any())).thenReturn(response);
+            ArgumentMatchers.any(), ArgumentMatchers.any(), ArgumentMatchers.any(), ArgumentMatchers.any()))
+            .thenReturn(response);
 
         /* テスト対象の実行 */
         final MvcResult testResult = this.mockMvc.perform(MockMvcRequestBuilders.get("/api/diary/check")).andReturn();
@@ -93,7 +95,7 @@ public class DiaryCheckControllerTest {
         Assertions.assertEquals(expectedStatus, actualStatus, "ステータスが一致しません");
         Assertions.assertTrue(actualContent.contains("\"issueCount\":1"), "issueCount がありません");
         Assertions.assertTrue(actualContent.contains("\"issueType\":\"TicketStatusNotDone\""), "不備の種類がありません");
-        Mockito.verify(this.diaryCheckService).check(false, null, null, null);
+        Mockito.verify(this.diaryCheckService).check(false, null, null, null, null, null);
 
     }
 
@@ -113,14 +115,16 @@ public class DiaryCheckControllerTest {
 
         /* 準備 */
         final DiaryCheckResponse response
-            = new DiaryCheckResponse(0, 0, 0, 0, 1, 100, 1, false, List.of(), List.of(), List.of());
-        Mockito.when(this.diaryCheckService.check(true, "StartMissing", Integer.valueOf(2), Integer.valueOf(50)))
-            .thenReturn(response);
+            = new DiaryCheckResponse(0, 0, 0, 0, 1, 100, 1, false, List.of(), List.of(), List.of(), List.of(), List.of(),
+                List.of());
+        Mockito.when(this.diaryCheckService.check(true, Integer.valueOf(2026), "2026-01", "StartMissing",
+            Integer.valueOf(2), Integer.valueOf(50))).thenReturn(response);
 
         /* テスト対象の実行 */
         final MvcResult testResult = this.mockMvc
-            .perform(MockMvcRequestBuilders.get("/api/diary/check").param("refresh", "true").param("issueType",
-                "StartMissing").param("page", "2").param("pageSize", "50"))
+            .perform(MockMvcRequestBuilders.get("/api/diary/check").param("refresh", "true").param("year", "2026")
+                .param("yearMonth", "2026-01").param("issueType", "StartMissing").param("page", "2")
+                .param("pageSize", "50"))
             .andReturn();
 
         /* 検証の準備 */
@@ -128,7 +132,8 @@ public class DiaryCheckControllerTest {
 
         /* 検証の実施 */
         Assertions.assertEquals(expectedStatus, actualStatus, "ステータスが一致しません");
-        Mockito.verify(this.diaryCheckService).check(true, "StartMissing", Integer.valueOf(2), Integer.valueOf(50));
+        Mockito.verify(this.diaryCheckService).check(true, Integer.valueOf(2026), "2026-01", "StartMissing",
+            Integer.valueOf(2), Integer.valueOf(50));
 
     }
 

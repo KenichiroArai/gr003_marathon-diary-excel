@@ -235,6 +235,7 @@ public class DiaryCheckLogicImplTest {
         /* 検証の実施 */
         Assertions.assertTrue(types.contains("NumberNotFromOne"));
         Assertions.assertTrue(types.contains("StartMissing"));
+        Assertions.assertEquals("2026-01", actual.getIssues().get(0).getYearMonth());
         Assertions.assertTrue(types.contains("TicketNumberMissing"));
         Assertions.assertTrue(types.contains("CategoryNotInList"));
         Assertions.assertTrue(types.contains("SequenceMismatch"));
@@ -415,6 +416,7 @@ public class DiaryCheckLogicImplTest {
         Assertions.assertEquals(3, actual.getRecordCount());
         Assertions.assertTrue(types.contains("DurationMismatch"));
         Assertions.assertTrue(types.contains("StartMissing"));
+        Assertions.assertEquals("", actual.getIssues().get(0).getYearMonth());
 
     }
 
@@ -439,6 +441,40 @@ public class DiaryCheckLogicImplTest {
         /* 検証の実施 */
         Assertions.assertEquals(1, actual.getRecordCount());
         Assertions.assertTrue(actual.getIssues().isEmpty());
+
+    }
+
+    /**
+     * check のテスト - 準正常系:ファイルの年月が無いときはパスから取る
+     *
+     * @since 0.3.0
+     */
+    @Test
+    public void testCheck_semiYearMonthFromPath() {
+
+        /* 準備 */
+        final DiaryRecordModel noFolder = new DiaryRecordModel(LocalDate.of(2026, 1, 1), "マラソン日記_2026年01月.xlsx", "1",
+            2, 1L, null, 600L, 60L, "#0001", "カテゴリA", 1L, "作業X　テスト内容", "済み");
+        final DiaryRecordModel badMonth = new DiaryRecordModel(LocalDate.of(2026, 1, 2), "2026年\\マラソン日記_2026年13月.xlsx",
+            "2", 2, 1L, null, 600L, 60L, "#0001", "カテゴリA", 1L, "作業X　テスト内容", "済み");
+        final DiaryRecordModel blankPath = new DiaryRecordModel(LocalDate.of(2026, 1, 3), "", "3", 2, 1L, null, 600L, 60L,
+            "#0001", "カテゴリA", 1L, "作業X　テスト内容", "済み");
+        final DiaryCheckFileModel fileNoFolder = new DiaryCheckFileModel("マラソン日記_2026年01月.xlsx", null, 1L,
+            List.of(noFolder), List.of("カテゴリA"), true, 1, null, false);
+        final DiaryCheckFileModel fileBad = new DiaryCheckFileModel("2026年\\マラソン日記_2026年13月.xlsx", null, 1L,
+            List.of(badMonth), List.of("カテゴリA"), true, 2, null, false);
+        final DiaryCheckFileModel fileBlank = new DiaryCheckFileModel("", null, 1L, List.of(blankPath),
+            List.of("カテゴリA"), true, 3, null, false);
+        final DiaryCheckLogicImpl testTarget = new DiaryCheckLogicImpl();
+
+        /* テスト対象の実行 */
+        final DiaryCheckResultModel actual = testTarget
+            .check(new DiaryCheckLoadModel(List.of(fileNoFolder, fileBad, fileBlank), List.of(), false));
+
+        /* 検証の実施 */
+        Assertions.assertEquals("2026-01", actual.getIssues().get(0).getYearMonth());
+        Assertions.assertEquals("", actual.getIssues().get(1).getYearMonth());
+        Assertions.assertEquals("", actual.getIssues().get(2).getYearMonth());
 
     }
 

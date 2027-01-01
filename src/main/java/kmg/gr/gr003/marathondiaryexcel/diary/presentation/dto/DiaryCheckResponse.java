@@ -79,6 +79,27 @@ public class DiaryCheckResponse {
     private final List<DiaryCheckIssueTypeDto> issueTypes;
 
     /**
+     * 年ごとの不備の件数
+     *
+     * @since 0.3.0
+     */
+    private final List<DiaryCheckYearCountDto> years;
+
+    /**
+     * 年月ごとの不備の件数
+     *
+     * @since 0.3.0
+     */
+    private final List<DiaryCheckYearMonthCountDto> yearMonths;
+
+    /**
+     * 種類ごとの不備の件数
+     *
+     * @since 0.3.0
+     */
+    private final List<DiaryCheckIssueTypeCountDto> issueTypeCounts;
+
+    /**
      * 不備
      *
      * @since 0.3.0
@@ -115,6 +136,12 @@ public class DiaryCheckResponse {
      *                    すべての対象ファイルをキャッシュから読んだか
      * @param issueTypes
      *                    不備の種類
+     * @param years
+     *                    年ごとの不備の件数
+     * @param yearMonths
+     *                    年月ごとの不備の件数
+     * @param issueTypeCounts
+     *                    種類ごとの不備の件数
      * @param issues
      *                    今のページの不備
      * @param errors
@@ -122,8 +149,9 @@ public class DiaryCheckResponse {
      */
     public DiaryCheckResponse(final int fileCount, final int recordCount, final int issueCount, final int matchedCount,
         final int page, final int pageSize, final int pageCount, final boolean fromCache,
-        final List<DiaryCheckIssueTypeDto> issueTypes, final List<DiaryCheckIssueDto> issues,
-        final List<DiaryTypeErrorDto> errors) {
+        final List<DiaryCheckIssueTypeDto> issueTypes, final List<DiaryCheckYearCountDto> years,
+        final List<DiaryCheckYearMonthCountDto> yearMonths, final List<DiaryCheckIssueTypeCountDto> issueTypeCounts,
+        final List<DiaryCheckIssueDto> issues, final List<DiaryTypeErrorDto> errors) {
 
         this.fileCount = fileCount;
         this.recordCount = recordCount;
@@ -134,6 +162,9 @@ public class DiaryCheckResponse {
         this.pageCount = pageCount;
         this.fromCache = fromCache;
         this.issueTypes = new ArrayList<>(issueTypes);
+        this.years = new ArrayList<>(years);
+        this.yearMonths = new ArrayList<>(yearMonths);
+        this.issueTypeCounts = new ArrayList<>(issueTypeCounts);
         this.issues = new ArrayList<>(issues);
         this.errors = new ArrayList<>(errors);
 
@@ -261,6 +292,48 @@ public class DiaryCheckResponse {
     public List<DiaryCheckIssueTypeDto> getIssueTypes() {
 
         final List<DiaryCheckIssueTypeDto> result = Collections.unmodifiableList(this.issueTypes);
+        return result;
+
+    }
+
+    /**
+     * 種類ごとの不備の件数を返す。
+     *
+     * @since 0.3.0
+     *
+     * @return 種類ごとの件数
+     */
+    public List<DiaryCheckIssueTypeCountDto> getIssueTypeCounts() {
+
+        final List<DiaryCheckIssueTypeCountDto> result = Collections.unmodifiableList(this.issueTypeCounts);
+        return result;
+
+    }
+
+    /**
+     * 年ごとの不備の件数を返す。
+     *
+     * @since 0.3.0
+     *
+     * @return 年ごとの件数
+     */
+    public List<DiaryCheckYearCountDto> getYears() {
+
+        final List<DiaryCheckYearCountDto> result = Collections.unmodifiableList(this.years);
+        return result;
+
+    }
+
+    /**
+     * 年月ごとの不備の件数を返す。
+     *
+     * @since 0.3.0
+     *
+     * @return 年月ごとの件数
+     */
+    public List<DiaryCheckYearMonthCountDto> getYearMonths() {
+
+        final List<DiaryCheckYearMonthCountDto> result = Collections.unmodifiableList(this.yearMonths);
         return result;
 
     }

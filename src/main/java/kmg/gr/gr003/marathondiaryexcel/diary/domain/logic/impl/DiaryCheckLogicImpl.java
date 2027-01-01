@@ -125,6 +125,99 @@ public class DiaryCheckLogicImpl implements DiaryCheckLogic {
     }
 
     /**
+     * 相対パスのファイル名から年月を返す。
+     *
+     * @since 0.3.0
+     *
+     * @param relativePath
+     *                     相対パス
+     *
+     * @return 年月（{@code yyyy-MM}）。取れないときは空文字
+     */
+    private static String yearMonthText(final String relativePath) {
+
+        String result = "";
+
+        /* パスが空か */
+        if (KmgString.isBlank(relativePath)) {
+
+            // 空の場合
+
+            // 空文字を返す
+            return result;
+
+        }
+
+        final String normalized = relativePath.replace('\\', '/');
+        final int    slash      = normalized.lastIndexOf('/');
+        final String fileName;
+
+        /* フォルダがあるか */
+        if (slash < 0) {
+
+            // 無い場合
+
+            // パス全体をファイル名にする
+            fileName = normalized;
+
+        } else {
+
+            // ある場合
+
+            // 最後の区切りより後ろをファイル名にする
+            fileName = normalized.substring(slash + 1);
+
+        }
+
+        final YearMonth yearMonth = DiaryRecordLoadLogicImpl.extractYearMonth(fileName);
+
+        /* 年月が取れたか */
+        if (yearMonth != null) {
+
+            // 取れた場合
+
+            // yyyy-MM にする
+            result = yearMonth.toString();
+
+        }
+
+        return result;
+
+    }
+
+    /**
+     * ファイルの年月を返す。ファイルが無いときはパスから取る。
+     *
+     * @since 0.3.0
+     *
+     * @param file
+     *                     ファイル
+     * @param relativePath
+     *                     相対パス
+     *
+     * @return 年月（{@code yyyy-MM}）
+     */
+    private static String resolveYearMonth(final DiaryCheckFileModel file, final String relativePath) {
+
+        final String result;
+
+        /* ファイルがあり、年月があるか */
+        if ((file != null) && (file.getYearMonth() != null)) {
+
+            // ある場合
+
+            // ファイルの年月を使う
+            result = file.getYearMonth().toString();
+            return result;
+
+        }
+
+        result = DiaryCheckLogicImpl.yearMonthText(relativePath);
+        return result;
+
+    }
+
+    /**
      * 読み込んだ日記を判定する。
      *
      * @since 0.3.0
@@ -186,16 +279,19 @@ public class DiaryCheckLogicImpl implements DiaryCheckLogic {
      *                     日記の行
      * @param column
      *                     列
+     * @param yearMonth
+     *                     ファイル名の年月
      * @param issueType
      *                     不備の種類
      * @param inProgress
      *                     作業中か
      */
-    private void addIssue(final List<DiaryCheckIssueModel> issues, final DiaryRecordModel record,
+    private void addIssue(final List<DiaryCheckIssueModel> issues, final DiaryRecordModel record, final String yearMonth,
         final DiaryRecordColumnTypes column, final DiaryCheckIssueTypes issueType, final boolean inProgress) {
 
-        issues.add(new DiaryCheckIssueModel(record.getRelativePath(), record.getSheetName(), record.getRowNumber(),
-            column.getKey(), column.getLabel(), issueType.getKey(), issueType.getDetail(), inProgress));
+        issues.add(new DiaryCheckIssueModel(record.getRelativePath(), yearMonth, record.getSheetName(),
+            record.getRowNumber(), column.getKey(), column.getLabel(), issueType.getKey(), issueType.getDetail(),
+            inProgress));
 
     }
 
@@ -210,11 +306,13 @@ public class DiaryCheckLogicImpl implements DiaryCheckLogic {
      *                     日記の行
      * @param file
      *                     ファイル
+     * @param yearMonth
+     *                     ファイル名の年月
      * @param inProgress
      *                     作業中か
      */
     private void checkCategory(final List<DiaryCheckIssueModel> issues, final DiaryRecordModel record,
-        final DiaryCheckFileModel file, final boolean inProgress) {
+        final DiaryCheckFileModel file, final String yearMonth, final boolean inProgress) {
 
         final String category = record.getTextValue(DiaryRecordColumnTypes.CATEGORY);
 
@@ -229,8 +327,8 @@ public class DiaryCheckLogicImpl implements DiaryCheckLogic {
                 // 作業中以外の場合
 
                 // 必須の不備にする
-                this.addIssue(issues, record, DiaryRecordColumnTypes.CATEGORY, DiaryCheckIssueTypes.CATEGORY_MISSING,
-                    inProgress);
+                this.addIssue(issues, record, yearMonth, DiaryRecordColumnTypes.CATEGORY,
+                    DiaryCheckIssueTypes.CATEGORY_MISSING, inProgress);
 
             }
 
@@ -271,8 +369,8 @@ public class DiaryCheckLogicImpl implements DiaryCheckLogic {
             // 無い場合
 
             // リスト外の不備にする
-            this.addIssue(issues, record, DiaryRecordColumnTypes.CATEGORY, DiaryCheckIssueTypes.CATEGORY_NOT_IN_LIST,
-                inProgress);
+            this.addIssue(issues, record, yearMonth, DiaryRecordColumnTypes.CATEGORY,
+                DiaryCheckIssueTypes.CATEGORY_NOT_IN_LIST, inProgress);
 
         }
 
@@ -287,11 +385,13 @@ public class DiaryCheckLogicImpl implements DiaryCheckLogic {
      *                     不備の一覧
      * @param record
      *                     日記の行
+     * @param yearMonth
+     *                     ファイル名の年月
      * @param inProgress
      *                     作業中か
      */
     private void checkContent(final List<DiaryCheckIssueModel> issues, final DiaryRecordModel record,
-        final boolean inProgress) {
+        final String yearMonth, final boolean inProgress) {
 
         /* 作業中か */
         if (inProgress) {
@@ -309,8 +409,8 @@ public class DiaryCheckLogicImpl implements DiaryCheckLogic {
             // 空の場合
 
             // 不備にする
-            this.addIssue(issues, record, DiaryRecordColumnTypes.CONTENT, DiaryCheckIssueTypes.CONTENT_MISSING,
-                inProgress);
+            this.addIssue(issues, record, yearMonth, DiaryRecordColumnTypes.CONTENT,
+                DiaryCheckIssueTypes.CONTENT_MISSING, inProgress);
 
         }
 
@@ -325,11 +425,13 @@ public class DiaryCheckLogicImpl implements DiaryCheckLogic {
      *                     不備の一覧
      * @param record
      *                     日記の行
+     * @param yearMonth
+     *                     ファイル名の年月
      * @param inProgress
      *                     作業中か
      */
     private void checkDuration(final List<DiaryCheckIssueModel> issues, final DiaryRecordModel record,
-        final boolean inProgress) {
+        final String yearMonth, final boolean inProgress) {
 
         final Long startMinutes    = record.getNumericValue(DiaryRecordColumnTypes.START);
         final Long endMinutes      = record.getNumericValue(DiaryRecordColumnTypes.END);
@@ -340,7 +442,7 @@ public class DiaryCheckLogicImpl implements DiaryCheckLogic {
 
             // 無い場合
 
-            this.checkDurationWithoutEnd(issues, record, durationMinutes, inProgress);
+            this.checkDurationWithoutEnd(issues, record, yearMonth, durationMinutes, inProgress);
             return;
 
         }
@@ -364,8 +466,8 @@ public class DiaryCheckLogicImpl implements DiaryCheckLogic {
             // 一致しない場合
 
             // 不備にする
-            this.addIssue(issues, record, DiaryRecordColumnTypes.DURATION, DiaryCheckIssueTypes.DURATION_MISMATCH,
-                inProgress);
+            this.addIssue(issues, record, yearMonth, DiaryRecordColumnTypes.DURATION,
+                DiaryCheckIssueTypes.DURATION_MISMATCH, inProgress);
 
         }
 
@@ -380,13 +482,15 @@ public class DiaryCheckLogicImpl implements DiaryCheckLogic {
      *                          不備の一覧
      * @param record
      *                          日記の行
+     * @param yearMonth
+     *                          ファイル名の年月
      * @param durationMinutes
      *                          時間（分）
      * @param inProgress
      *                          作業中か
      */
     private void checkDurationWithoutEnd(final List<DiaryCheckIssueModel> issues, final DiaryRecordModel record,
-        final Long durationMinutes, final boolean inProgress) {
+        final String yearMonth, final Long durationMinutes, final boolean inProgress) {
 
         /* 作業中以外か */
         if (!inProgress) {
@@ -411,7 +515,7 @@ public class DiaryCheckLogicImpl implements DiaryCheckLogic {
         // 作業中で終了が空なのに時間が 0 以外の場合
 
         // 不備にする
-        this.addIssue(issues, record, DiaryRecordColumnTypes.DURATION, DiaryCheckIssueTypes.DURATION_MISMATCH,
+        this.addIssue(issues, record, yearMonth, DiaryRecordColumnTypes.DURATION, DiaryCheckIssueTypes.DURATION_MISMATCH,
             inProgress);
 
     }
@@ -425,10 +529,12 @@ public class DiaryCheckLogicImpl implements DiaryCheckLogic {
      *                     不備の一覧
      * @param record
      *                     日記の行
+     * @param yearMonth
+     *                     ファイル名の年月
      * @param inProgress
      *                     作業中か
      */
-    private void checkEnd(final List<DiaryCheckIssueModel> issues, final DiaryRecordModel record,
+    private void checkEnd(final List<DiaryCheckIssueModel> issues, final DiaryRecordModel record, final String yearMonth,
         final boolean inProgress) {
 
         final Long startMinutes = record.getNumericValue(DiaryRecordColumnTypes.START);
@@ -445,7 +551,8 @@ public class DiaryCheckLogicImpl implements DiaryCheckLogic {
                 // 作業中以外の場合
 
                 // 必須の不備にする
-                this.addIssue(issues, record, DiaryRecordColumnTypes.END, DiaryCheckIssueTypes.END_MISSING, inProgress);
+                this.addIssue(issues, record, yearMonth, DiaryRecordColumnTypes.END, DiaryCheckIssueTypes.END_MISSING,
+                    inProgress);
 
             }
 
@@ -471,7 +578,8 @@ public class DiaryCheckLogicImpl implements DiaryCheckLogic {
             // 前の場合
 
             // 不備にする
-            this.addIssue(issues, record, DiaryRecordColumnTypes.END, DiaryCheckIssueTypes.END_BEFORE_START, inProgress);
+            this.addIssue(issues, record, yearMonth, DiaryRecordColumnTypes.END, DiaryCheckIssueTypes.END_BEFORE_START,
+                inProgress);
 
         }
 
@@ -488,13 +596,15 @@ public class DiaryCheckLogicImpl implements DiaryCheckLogic {
      *                     日記の行
      * @param previous
      *                     時系列でひとつ前の行。先頭のときは {@code null}
+     * @param yearMonth
+     *                     ファイル名の年月
      * @param index
      *                     時系列の位置
      * @param inProgress
      *                     作業中か
      */
     private void checkNumber(final List<DiaryCheckIssueModel> issues, final DiaryRecordModel record,
-        final DiaryRecordModel previous, final int index, final boolean inProgress) {
+        final DiaryRecordModel previous, final String yearMonth, final int index, final boolean inProgress) {
 
         final Long number = record.getNumericValue(DiaryRecordColumnTypes.NUMBER);
 
@@ -504,7 +614,7 @@ public class DiaryCheckLogicImpl implements DiaryCheckLogic {
             // 無い場合
 
             // 必須の不備にする
-            this.addIssue(issues, record, DiaryRecordColumnTypes.NUMBER, DiaryCheckIssueTypes.NUMBER_MISSING,
+            this.addIssue(issues, record, yearMonth, DiaryRecordColumnTypes.NUMBER, DiaryCheckIssueTypes.NUMBER_MISSING,
                 inProgress);
             return;
 
@@ -521,8 +631,8 @@ public class DiaryCheckLogicImpl implements DiaryCheckLogic {
                 // 1 ではない場合
 
                 // 不備にする
-                this.addIssue(issues, record, DiaryRecordColumnTypes.NUMBER, DiaryCheckIssueTypes.NUMBER_NOT_FROM_ONE,
-                    inProgress);
+                this.addIssue(issues, record, yearMonth, DiaryRecordColumnTypes.NUMBER,
+                    DiaryCheckIssueTypes.NUMBER_NOT_FROM_ONE, inProgress);
 
             }
 
@@ -530,7 +640,7 @@ public class DiaryCheckLogicImpl implements DiaryCheckLogic {
 
         }
 
-        this.checkNumberSequence(issues, record, previous, number, inProgress);
+        this.checkNumberSequence(issues, record, previous, yearMonth, number, inProgress);
 
     }
 
@@ -545,13 +655,15 @@ public class DiaryCheckLogicImpl implements DiaryCheckLogic {
      *                     日記の行
      * @param previous
      *                     時系列でひとつ前の行
+     * @param yearMonth
+     *                     ファイル名の年月
      * @param number
      *                     今の番号
      * @param inProgress
      *                     作業中か
      */
     private void checkNumberSequence(final List<DiaryCheckIssueModel> issues, final DiaryRecordModel record,
-        final DiaryRecordModel previous, final Long number, final boolean inProgress) {
+        final DiaryRecordModel previous, final String yearMonth, final Long number, final boolean inProgress) {
 
         final Long previousNumber = previous.getNumericValue(DiaryRecordColumnTypes.NUMBER);
 
@@ -571,8 +683,8 @@ public class DiaryCheckLogicImpl implements DiaryCheckLogic {
             // 違う場合
 
             // 不備にする
-            this.addIssue(issues, record, DiaryRecordColumnTypes.NUMBER, DiaryCheckIssueTypes.NUMBER_NOT_SEQUENTIAL,
-                inProgress);
+            this.addIssue(issues, record, yearMonth, DiaryRecordColumnTypes.NUMBER,
+                DiaryCheckIssueTypes.NUMBER_NOT_SEQUENTIAL, inProgress);
 
         }
 
@@ -623,15 +735,16 @@ public class DiaryCheckLogicImpl implements DiaryCheckLogic {
 
         }
 
-        this.checkNumber(issues, record, previousOverall, index, inProgress);
-        this.checkStart(issues, record, previousSameDay, inProgress);
-        this.checkEnd(issues, record, inProgress);
-        this.checkDuration(issues, record, inProgress);
-        this.checkTicketNumber(issues, record, inProgress);
-        this.checkCategory(issues, record, file, inProgress);
-        this.checkSequence(issues, record, sequenceCounts, inProgress);
-        this.checkContent(issues, record, inProgress);
-        this.checkTicketStatus(issues, record, inProgress);
+        final String yearMonth = DiaryCheckLogicImpl.resolveYearMonth(file, record.getRelativePath());
+        this.checkNumber(issues, record, previousOverall, yearMonth, index, inProgress);
+        this.checkStart(issues, record, previousSameDay, yearMonth, inProgress);
+        this.checkEnd(issues, record, yearMonth, inProgress);
+        this.checkDuration(issues, record, yearMonth, inProgress);
+        this.checkTicketNumber(issues, record, yearMonth, inProgress);
+        this.checkCategory(issues, record, file, yearMonth, inProgress);
+        this.checkSequence(issues, record, sequenceCounts, yearMonth, inProgress);
+        this.checkContent(issues, record, yearMonth, inProgress);
+        this.checkTicketStatus(issues, record, yearMonth, inProgress);
 
     }
 
@@ -646,11 +759,13 @@ public class DiaryCheckLogicImpl implements DiaryCheckLogic {
      *                     日記の行
      * @param sequenceCounts
      *                     日シートとカテゴリごとの出現回数
+     * @param yearMonth
+     *                     ファイル名の年月
      * @param inProgress
      *                     作業中か
      */
     private void checkSequence(final List<DiaryCheckIssueModel> issues, final DiaryRecordModel record,
-        final Map<String, Integer> sequenceCounts, final boolean inProgress) {
+        final Map<String, Integer> sequenceCounts, final String yearMonth, final boolean inProgress) {
 
         final Long sequence = record.getNumericValue(DiaryRecordColumnTypes.SEQUENCE);
         final long expected = this.nextSequence(sequenceCounts, record);
@@ -661,8 +776,8 @@ public class DiaryCheckLogicImpl implements DiaryCheckLogic {
             // 無い場合
 
             // 必須の不備にする
-            this.addIssue(issues, record, DiaryRecordColumnTypes.SEQUENCE, DiaryCheckIssueTypes.SEQUENCE_MISSING,
-                inProgress);
+            this.addIssue(issues, record, yearMonth, DiaryRecordColumnTypes.SEQUENCE,
+                DiaryCheckIssueTypes.SEQUENCE_MISSING, inProgress);
             return;
 
         }
@@ -673,8 +788,8 @@ public class DiaryCheckLogicImpl implements DiaryCheckLogic {
             // 違う場合
 
             // 不備にする
-            this.addIssue(issues, record, DiaryRecordColumnTypes.SEQUENCE, DiaryCheckIssueTypes.SEQUENCE_MISMATCH,
-                inProgress);
+            this.addIssue(issues, record, yearMonth, DiaryRecordColumnTypes.SEQUENCE,
+                DiaryCheckIssueTypes.SEQUENCE_MISMATCH, inProgress);
 
         }
 
@@ -691,11 +806,13 @@ public class DiaryCheckLogicImpl implements DiaryCheckLogic {
      *                          日記の行
      * @param previousSameDay
      *                          同じ日シートのひとつ前
+     * @param yearMonth
+     *                          ファイル名の年月
      * @param inProgress
      *                          作業中か
      */
     private void checkStart(final List<DiaryCheckIssueModel> issues, final DiaryRecordModel record,
-        final DiaryRecordModel previousSameDay, final boolean inProgress) {
+        final DiaryRecordModel previousSameDay, final String yearMonth, final boolean inProgress) {
 
         final Long startMinutes = record.getNumericValue(DiaryRecordColumnTypes.START);
         final Long endMinutes   = record.getNumericValue(DiaryRecordColumnTypes.END);
@@ -706,7 +823,8 @@ public class DiaryCheckLogicImpl implements DiaryCheckLogic {
             // 無い場合
 
             // 必須の不備にする
-            this.addIssue(issues, record, DiaryRecordColumnTypes.START, DiaryCheckIssueTypes.START_MISSING, inProgress);
+            this.addIssue(issues, record, yearMonth, DiaryRecordColumnTypes.START, DiaryCheckIssueTypes.START_MISSING,
+                inProgress);
             return;
 
         }
@@ -722,14 +840,14 @@ public class DiaryCheckLogicImpl implements DiaryCheckLogic {
                 // 後の場合
 
                 // 不備にする
-                this.addIssue(issues, record, DiaryRecordColumnTypes.START, DiaryCheckIssueTypes.START_AFTER_END,
-                    inProgress);
+                this.addIssue(issues, record, yearMonth, DiaryRecordColumnTypes.START,
+                    DiaryCheckIssueTypes.START_AFTER_END, inProgress);
 
             }
 
         }
 
-        this.checkStartAgainstPrevious(issues, record, previousSameDay, startMinutes, inProgress);
+        this.checkStartAgainstPrevious(issues, record, previousSameDay, yearMonth, startMinutes, inProgress);
 
     }
 
@@ -744,13 +862,16 @@ public class DiaryCheckLogicImpl implements DiaryCheckLogic {
      *                          日記の行
      * @param previousSameDay
      *                          同じ日シートのひとつ前
+     * @param yearMonth
+     *                          ファイル名の年月
      * @param startMinutes
      *                          開始（分）
      * @param inProgress
      *                          作業中か
      */
     private void checkStartAgainstPrevious(final List<DiaryCheckIssueModel> issues, final DiaryRecordModel record,
-        final DiaryRecordModel previousSameDay, final Long startMinutes, final boolean inProgress) {
+        final DiaryRecordModel previousSameDay, final String yearMonth, final Long startMinutes,
+        final boolean inProgress) {
 
         /* 同じ日のひとつ前が無いか */
         if (previousSameDay == null) {
@@ -796,8 +917,8 @@ public class DiaryCheckLogicImpl implements DiaryCheckLogic {
         // 開始がひとつ前より前の場合
 
         // 不備にする
-        this.addIssue(issues, record, DiaryRecordColumnTypes.START, DiaryCheckIssueTypes.START_BEFORE_PREVIOUS,
-            inProgress);
+        this.addIssue(issues, record, yearMonth, DiaryRecordColumnTypes.START,
+            DiaryCheckIssueTypes.START_BEFORE_PREVIOUS, inProgress);
 
     }
 
@@ -810,11 +931,13 @@ public class DiaryCheckLogicImpl implements DiaryCheckLogic {
      *                     不備の一覧
      * @param record
      *                     日記の行
+     * @param yearMonth
+     *                     ファイル名の年月
      * @param inProgress
      *                     作業中か
      */
     private void checkTicketNumber(final List<DiaryCheckIssueModel> issues, final DiaryRecordModel record,
-        final boolean inProgress) {
+        final String yearMonth, final boolean inProgress) {
 
         /* 作業中か */
         if (inProgress) {
@@ -832,7 +955,7 @@ public class DiaryCheckLogicImpl implements DiaryCheckLogic {
             // 空の場合
 
             // 不備にする
-            this.addIssue(issues, record, DiaryRecordColumnTypes.TICKET_NUMBER,
+            this.addIssue(issues, record, yearMonth, DiaryRecordColumnTypes.TICKET_NUMBER,
                 DiaryCheckIssueTypes.TICKET_NUMBER_MISSING, inProgress);
 
         }
@@ -848,11 +971,13 @@ public class DiaryCheckLogicImpl implements DiaryCheckLogic {
      *                     不備の一覧
      * @param record
      *                     日記の行
+     * @param yearMonth
+     *                     ファイル名の年月
      * @param inProgress
      *                     作業中か
      */
     private void checkTicketStatus(final List<DiaryCheckIssueModel> issues, final DiaryRecordModel record,
-        final boolean inProgress) {
+        final String yearMonth, final boolean inProgress) {
 
         final String status = record.getTextValue(DiaryRecordColumnTypes.TICKET_STATUS);
 
@@ -869,8 +994,8 @@ public class DiaryCheckLogicImpl implements DiaryCheckLogic {
         // 済み以外または空の場合
 
         // 確認対象にする
-        this.addIssue(issues, record, DiaryRecordColumnTypes.TICKET_STATUS, DiaryCheckIssueTypes.TICKET_STATUS_NOT_DONE,
-            inProgress);
+        this.addIssue(issues, record, yearMonth, DiaryRecordColumnTypes.TICKET_STATUS,
+            DiaryCheckIssueTypes.TICKET_STATUS_NOT_DONE, inProgress);
 
     }
 

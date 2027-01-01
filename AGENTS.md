@@ -5,7 +5,7 @@ Cursor / Codex / Claude Code など複数ツールで共通利用する。
 
 本ドキュメントは Java / Spring Boot（バックエンド / REST API）のルールをまとめる。
 画面（Next.js + TypeScript）のルールは [mk003_marathon-diary-excel_web-next の AGENTS.md](https://github.com/KenichiroArai/mk003_marathon-diary-excel_web-next/blob/main/AGENTS.md) にまとめている。
-リポジトリをまたぐ内容（全体構成、日記 Excel の判別と揃えの仕様、Java と TypeScript に共通するルール）と設計書は [kb003_marathon-diary-excel_doc](https://github.com/KenichiroArai/kb003_marathon-diary-excel_doc) に置く。
+リポジトリをまたぐ内容（全体構成、日記 Excel の判別と揃えの仕様、Java と TypeScript に共通するルール、GitHub プロジェクトの日付、コミットとプッシュ）と設計書は [kb003_marathon-diary-excel_doc](https://github.com/KenichiroArai/kb003_marathon-diary-excel_doc) に置く。プロジェクトに載せた Issue の開始日・期日・完了日、コミットコメントの日本語作成、コミットとプッシュは指示があった場合だけ行うこと、特定の指示を優先することは [docs/project-rules.md](https://github.com/KenichiroArai/kb003_marathon-diary-excel_doc/blob/main/docs/project-rules.md) に従う。
 
 ## プロジェクト概要
 

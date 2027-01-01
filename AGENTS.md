@@ -9,10 +9,10 @@ Cursor / Codex / Claude Code など複数ツールで共通利用する。
 
 ## プロジェクト概要
 
-- **役割**: マラソン日記 Excel のフォーマットを判別し、最新形式へ揃え、一覧・検索・分析する Web システムの REST API。Spring Boot が API と、同梱した mk003 の静的画面を配信する
+- **役割**: マラソン日記 Excel のフォーマットを判別し、最新形式へ揃え、一覧・検索・分析・チェックする Web システムの REST API。Spring Boot が API と、同梱した mk003 の静的画面を配信する
 - **構成**: 003 シリーズの 3 リポジトリ（gr003: バックエンド、mk003: 画面、kb003: 設計書・VBA）のうちのバックエンド
 - **GAV**: `kmg.gr.gr003` : `gr003_marathon-diary-excel`
-- **現在のバージョン**: `0.2.0`（`pom.xml` の `<version>`。3 リポジトリで揃える）。指定がなければ、新規の型・メンバーの `@since` と、変更した型の `@version` は `0.2.0` とする。既存の `@since 0.1.0` は変えない
+- **現在のバージョン**: `0.3.0`（`pom.xml` の `<version>`。3 リポジトリで揃える）。指定がなければ、新規の型・メンバーの `@since` と、変更した型の `@version` は `0.3.0` とする。既存の `@since 0.1.0` / `0.2.0` は変えない
 - **ルートパッケージ**: `kmg.gr.gr003.marathondiaryexcel`
 - **画面**: 兄弟ディレクトリの `../mk003_marathon-diary-excel_web-next`（`mvn package` でビルドして jar に同梱する）
 
@@ -282,7 +282,7 @@ mvn clean package
 mvn test -Dskip.frontend=true
 
 # 起動:
-java -jar target/gr003_marathon-diary-excel-0.2.0.jar
+java -jar target/gr003_marathon-diary-excel-0.3.0.jar
 
 # 画面の開発サーバー / lint（詳細は mk003 の AGENTS.md）:
 cd ../mk003_marathon-diary-excel_web-next && npm run dev
@@ -934,6 +934,7 @@ public class SampleClass {
 - 設計書: [kb003 の docs/design.md](https://github.com/KenichiroArai/kb003_marathon-diary-excel_doc/blob/main/docs/design.md)（ルールの正は AGENTS.md。設計を変えたら設計書も更新する）
 - 日記 Excel の判別と揃えの仕様: [kb003 の docs/diary-format-spec.md](https://github.com/KenichiroArai/kb003_marathon-diary-excel_doc/blob/main/docs/diary-format-spec.md)
 - 日記一覧・分析の仕様: [kb003 の docs/diary-record-spec.md](https://github.com/KenichiroArai/kb003_marathon-diary-excel_doc/blob/main/docs/diary-record-spec.md)
+- 日記チェックの仕様: [kb003 の docs/diary-check-spec.md](https://github.com/KenichiroArai/kb003_marathon-diary-excel_doc/blob/main/docs/diary-check-spec.md)
 
 ## 順守
 

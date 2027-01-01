@@ -14,7 +14,7 @@
 
     <groupId>kmg.gr.gr003</groupId>
     <artifactId>gr003_marathon-diary-excel</artifactId>
-    <version>0.2.0</version>
+    <version>0.3.0</version>
     <packaging>jar</packaging>
     <name>gr003_marathon-diary-excel</name>
     <description>マラソン日記 Excel のバックエンド（Spring Boot の REST API。mk003 の画面を同梱して配信する）</description>

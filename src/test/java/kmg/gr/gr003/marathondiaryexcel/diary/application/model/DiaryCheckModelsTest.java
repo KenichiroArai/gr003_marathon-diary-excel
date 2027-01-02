@@ -95,16 +95,24 @@ public class DiaryCheckModelsTest {
             List.of(new DiaryTypeErrorModel("b.xlsx", "読めない")), false);
         final DiaryCheckIssueModel  issue  = new DiaryCheckIssueModel("2026年/a.xlsx", "2026-01", "1", 2, "Start", "開始",
             "StartMissing", "開始が無い", false);
-        final DiaryCheckResultModel result = new DiaryCheckResultModel(1, List.of(issue), load.getErrors());
+        final DiaryCheckFileSummaryModel summary = new DiaryCheckFileSummaryModel("2026年/a.xlsx", "2026-01", 1);
+        final DiaryCheckResultModel      result
+            = new DiaryCheckResultModel(1, List.of(summary), List.of(issue), load.getErrors());
+        final DiaryCheckResultModel      emptyFiles = new DiaryCheckResultModel(1, List.of(issue), load.getErrors());
 
         /* 検証の実施 */
         Assertions.assertEquals(1, load.getFileCount());
         Assertions.assertEquals(1, load.getFiles().size());
         Assertions.assertEquals(1, load.getErrors().size());
         Assertions.assertFalse(load.isFromCache());
+        Assertions.assertEquals("2026年/a.xlsx", summary.getRelativePath());
+        Assertions.assertEquals("2026-01", summary.getYearMonth());
+        Assertions.assertEquals(1, summary.getRecordCount());
         Assertions.assertEquals(1, result.getRecordCount());
+        Assertions.assertEquals(1, result.getFiles().size());
         Assertions.assertEquals(1, result.getIssues().size());
         Assertions.assertEquals(1, result.getErrors().size());
+        Assertions.assertTrue(emptyFiles.getFiles().isEmpty());
 
     }
 

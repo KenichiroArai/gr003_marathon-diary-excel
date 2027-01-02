@@ -155,6 +155,9 @@ public class DiaryCheckLogicImplTest {
 
         /* 検証の実施 */
         Assertions.assertEquals(2, actual.getRecordCount());
+        Assertions.assertEquals(1, actual.getFiles().size());
+        Assertions.assertEquals(2, actual.getFiles().get(0).getRecordCount());
+        Assertions.assertEquals("2026-01", actual.getFiles().get(0).getYearMonth());
         Assertions.assertTrue(actual.getIssues().isEmpty());
         Assertions.assertTrue(actual.getErrors().isEmpty());
 
@@ -414,6 +417,8 @@ public class DiaryCheckLogicImplTest {
 
         /* 検証の実施 */
         Assertions.assertEquals(3, actual.getRecordCount());
+        Assertions.assertEquals(4, actual.getFiles().size());
+        Assertions.assertEquals(0, actual.getFiles().get(1).getRecordCount());
         Assertions.assertTrue(types.contains("DurationMismatch"));
         Assertions.assertTrue(types.contains("StartMissing"));
         Assertions.assertEquals("", actual.getIssues().get(0).getYearMonth());

@@ -55,6 +55,8 @@ public class DiaryCheckController {
      *                    年月。空ならすべて。年と両方あるときは年月を優先する
      * @param issueType
      *                    不備の種類。空ならすべて
+     * @param keyword
+     *                    一覧の検索語。空なら検索しない
      * @param page
      *                    ページ（1 始まり）
      * @param pageSize
@@ -65,11 +67,11 @@ public class DiaryCheckController {
     @GetMapping
     public DiaryCheckResponse check(@RequestParam(defaultValue = "false") final boolean refresh,
         @RequestParam(required = false) final Integer year, @RequestParam(required = false) final String yearMonth,
-        @RequestParam(required = false) final String issueType, @RequestParam(required = false) final Integer page,
-        @RequestParam(required = false) final Integer pageSize) {
+        @RequestParam(required = false) final String issueType, @RequestParam(required = false) final String keyword,
+        @RequestParam(required = false) final Integer page, @RequestParam(required = false) final Integer pageSize) {
 
         final DiaryCheckResponse result
-            = this.diaryCheckService.check(refresh, year, yearMonth, issueType, page, pageSize);
+            = this.diaryCheckService.check(refresh, year, yearMonth, issueType, keyword, page, pageSize);
         return result;
 
     }

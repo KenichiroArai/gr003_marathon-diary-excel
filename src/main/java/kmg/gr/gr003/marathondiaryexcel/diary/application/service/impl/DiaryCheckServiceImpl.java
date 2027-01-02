@@ -1,9 +1,12 @@
 package kmg.gr.gr003.marathondiaryexcel.diary.application.service.impl;
 
 import java.nio.file.Path;
+import java.time.YearMonth;
 import java.util.ArrayList;
+import java.util.HashSet;
 import java.util.List;
 import java.util.Map;
+import java.util.Set;
 import java.util.TreeMap;
 import java.util.regex.Matcher;
 import java.util.regex.Pattern;
@@ -15,6 +18,8 @@ import org.springframework.stereotype.Service;
 import kmg.core.infrastructure.type.KmgString;
 import kmg.gr.gr003.marathondiaryexcel.diary.application.logic.DiaryCheckLoadLogic;
 import kmg.gr.gr003.marathondiaryexcel.diary.application.logic.DiaryCheckLogic;
+import kmg.gr.gr003.marathondiaryexcel.diary.application.model.DiaryCheckFileModel;
+import kmg.gr.gr003.marathondiaryexcel.diary.application.model.DiaryCheckFileSummaryModel;
 import kmg.gr.gr003.marathondiaryexcel.diary.application.model.DiaryCheckIssueModel;
 import kmg.gr.gr003.marathondiaryexcel.diary.application.model.DiaryCheckLoadModel;
 import kmg.gr.gr003.marathondiaryexcel.diary.application.model.DiaryCheckResultModel;
@@ -294,7 +299,7 @@ public class DiaryCheckServiceImpl implements DiaryCheckService {
 
         final DiaryTypeErrorDto  error  = new DiaryTypeErrorDto("", "MARATHON_DIARY_ROOT_DIR が未設定です");
         final DiaryCheckResponse result = new DiaryCheckResponse(0, 0, 0, 0, 1, DiaryCheckServiceImpl.DEFAULT_PAGE_SIZE, 1,
-            false, DiaryCheckServiceImpl.issueTypes(), List.of(), List.of(), List.of(), List.of(), List.of(error));
+            false, List.of(), List.of(), List.of(), List.of(), List.of(), List.of(error));
         return result;
 
     }
@@ -374,6 +379,52 @@ public class DiaryCheckServiceImpl implements DiaryCheckService {
     }
 
     /**
+     * 一覧の検索語で不備を絞る。
+     *
+     * @since 0.3.0
+     *
+     * @param issues
+     *                  不備
+     * @param keyword
+     *                  検索語。空ならすべて
+     *
+     * @return 絞り込んだ不備
+     */
+    private static List<DiaryCheckIssueModel> filterByKeyword(final List<DiaryCheckIssueModel> issues,
+        final String keyword) {
+
+        final List<DiaryCheckIssueModel> result = new ArrayList<>();
+
+        /* 検索語が無いか */
+        if (KmgString.isBlank(keyword)) {
+
+            // 無い場合
+
+            // すべて返す
+            result.addAll(issues);
+            return result;
+
+        }
+
+        for (final DiaryCheckIssueModel issue : issues) {
+
+            /* 検索語に当たるか */
+            if (DiaryCheckServiceImpl.matchesKeyword(issue, keyword)) {
+
+                // 当たる場合
+
+                // 残す
+                result.add(issue);
+
+            }
+
+        }
+
+        return result;
+
+    }
+
+    /**
      * 不備の種類で絞り込む。
      *
      * @since 0.3.0
@@ -420,29 +471,112 @@ public class DiaryCheckServiceImpl implements DiaryCheckService {
     }
 
     /**
-     * 不備の種類の一覧を返す。
+     * 今の年・年月にある不備の種類を返す。
      *
      * @since 0.3.0
      *
-     * @return 不備の種類（NONE 以外）
+     * @param typeCounts
+     *                      種類ごとの件数
+     *
+     * @return 不備の種類
      */
-    private static List<DiaryCheckIssueTypeDto> issueTypes() {
+    private static List<DiaryCheckIssueTypeDto> issueTypes(final List<DiaryCheckIssueTypeCountDto> typeCounts) {
 
         final List<DiaryCheckIssueTypeDto> result = new ArrayList<>();
 
+        for (final DiaryCheckIssueTypeCountDto typeCount : typeCounts) {
+
+            result.add(new DiaryCheckIssueTypeDto(typeCount.getKey(), typeCount.getDisplayName()));
+
+        }
+
+        return result;
+
+    }
+
+    /**
+     * 不備が検索語に当たるか。
+     *
+     * @since 0.3.0
+     *
+     * @param issue
+     *                  不備
+     * @param keyword
+     *                  検索語
+     *
+     * @return 当たるなら true
+     */
+    private static boolean matchesKeyword(final DiaryCheckIssueModel issue, final String keyword) {
+
+        final boolean result = DiaryCheckServiceImpl.containsText(issue.getRelativePath(), keyword)
+            || DiaryCheckServiceImpl.containsText(issue.getYearMonth(), keyword)
+            || DiaryCheckServiceImpl.containsText(issue.getSheetName(), keyword)
+            || DiaryCheckServiceImpl.containsText(issue.getColumnLabel(), keyword)
+            || DiaryCheckServiceImpl.containsText(issue.getReason(), keyword)
+            || DiaryCheckServiceImpl.containsText(issue.getIssueType(), keyword)
+            || DiaryCheckServiceImpl.containsText(DiaryCheckServiceImpl.displayNameOf(issue.getIssueType()), keyword);
+        return result;
+
+    }
+
+    /**
+     * 文字列に検索語が含まれるか。
+     *
+     * @since 0.3.0
+     *
+     * @param text
+     *                   対象
+     * @param keyword
+     *                   検索語
+     *
+     * @return 含まれるなら true
+     */
+    private static boolean containsText(final String text, final String keyword) {
+
+        final boolean result;
+
+        /* 文字が無いか */
+        if (text == null) {
+
+            // 無い場合
+
+            // 当たらない
+            result = false;
+            return result;
+
+        }
+
+        result = text.contains(keyword);
+        return result;
+
+    }
+
+    /**
+     * 不備の種類の表示名を返す。
+     *
+     * @since 0.3.0
+     *
+     * @param issueType
+     *                  種類のキー
+     *
+     * @return 表示名。無いときは空文字
+     */
+    private static String displayNameOf(final String issueType) {
+
+        String result = "";
+
         for (final DiaryCheckIssueTypes type : DiaryCheckIssueTypes.values()) {
 
-            /* 指定無しか */
-            if (type == DiaryCheckIssueTypes.NONE) {
+            /* キーが同じか */
+            if (KmgString.equals(type.getKey(), issueType)) {
 
-                // 指定無しの場合
+                // 同じ場合
 
-                // 画面の絞り込みには出さない
-                continue;
+                // 表示名を返す
+                result = type.getDisplayName();
+                return result;
 
             }
-
-            result.add(new DiaryCheckIssueTypeDto(type.getKey(), type.getDisplayName()));
 
         }
 
@@ -790,10 +924,8 @@ public class DiaryCheckServiceImpl implements DiaryCheckService {
      *
      * @since 0.3.0
      *
-     * @param fileCount
-     *                    ファイル数
-     * @param fromCache
-     *                    キャッシュから読んだか
+     * @param load
+     *                    読み込み結果
      * @param checked
      *                    判定結果
      * @param year
@@ -802,6 +934,8 @@ public class DiaryCheckServiceImpl implements DiaryCheckService {
      *                    年月
      * @param issueType
      *                    不備の種類
+     * @param keyword
+     *                    一覧の検索語
      * @param page
      *                    ページ
      * @param pageSize
@@ -809,13 +943,14 @@ public class DiaryCheckServiceImpl implements DiaryCheckService {
      *
      * @return レスポンス
      */
-    private static DiaryCheckResponse toResponse(final int fileCount, final boolean fromCache,
-        final DiaryCheckResultModel checked, final Integer year, final String yearMonth, final String issueType,
-        final Integer page, final Integer pageSize) {
+    private static DiaryCheckResponse toResponse(final DiaryCheckLoadModel load, final DiaryCheckResultModel checked,
+        final Integer year, final String yearMonth, final String issueType, final String keyword, final Integer page,
+        final Integer pageSize) {
 
         final List<DiaryCheckIssueModel> periodIssues
             = DiaryCheckServiceImpl.filterByPeriod(checked.getIssues(), year, yearMonth);
-        final List<DiaryCheckIssueModel> filtered     = DiaryCheckServiceImpl.filterIssues(periodIssues, issueType);
+        final List<DiaryCheckIssueModel> typed        = DiaryCheckServiceImpl.filterIssues(periodIssues, issueType);
+        final List<DiaryCheckIssueModel> filtered     = DiaryCheckServiceImpl.filterByKeyword(typed, keyword);
         final int                        resolvedSize = DiaryCheckServiceImpl.resolvePageSize(pageSize);
         final int                        pageCount    = DiaryCheckServiceImpl.pageCount(filtered.size(), resolvedSize);
         final int                        resolvedPage = DiaryCheckServiceImpl.resolvePage(page, pageCount);
@@ -848,10 +983,225 @@ public class DiaryCheckServiceImpl implements DiaryCheckService {
             = DiaryCheckServiceImpl.countYearMonths(checked.getIssues(), scopeYear);
         final List<DiaryCheckIssueTypeCountDto>    typeCounts
             = DiaryCheckServiceImpl.countIssueTypes(periodIssues);
+        final int                                  fileCount
+            = DiaryCheckServiceImpl.countFiles(load.getFiles(), typed, year, yearMonth, issueType);
+        final int                                  recordCount
+            = DiaryCheckServiceImpl.countRecords(checked, typed, year, yearMonth, issueType);
         final DiaryCheckResponse                   result
-            = new DiaryCheckResponse(fileCount, checked.getRecordCount(), checked.getIssues().size(), filtered.size(),
-                resolvedPage, resolvedSize, pageCount, fromCache, DiaryCheckServiceImpl.issueTypes(), years, yearMonths,
-                typeCounts, issues, errors);
+            = new DiaryCheckResponse(fileCount, recordCount, typed.size(), filtered.size(), resolvedPage, resolvedSize,
+                pageCount, load.isFromCache(), DiaryCheckServiceImpl.issueTypes(typeCounts), years, yearMonths, typeCounts,
+                issues, errors);
+        return result;
+
+    }
+
+    /**
+     * 先頭の絞り込みに合わせたファイル数を返す。
+     *
+     * @since 0.3.0
+     *
+     * @param files
+     *                  読み込んだファイル
+     * @param typed
+     *                  年・年月・種類で絞った不備
+     * @param year
+     *                  西暦
+     * @param yearMonth
+     *                  年月
+     * @param issueType
+     *                  不備の種類
+     *
+     * @return ファイル数
+     */
+    private static int countFiles(final List<DiaryCheckFileModel> files, final List<DiaryCheckIssueModel> typed,
+        final Integer year, final String yearMonth, final String issueType) {
+
+        final int result;
+
+        /* 種類の指定があるか */
+        if (!KmgString.isBlank(issueType)) {
+
+            // ある場合
+
+            // その種類の不備があるファイルを数える
+            result = DiaryCheckServiceImpl.countIssueFiles(typed);
+            return result;
+
+        }
+
+        int count = 0;
+
+        for (final DiaryCheckFileModel file : files) {
+
+            final String fileYearMonth = DiaryCheckServiceImpl.yearMonthText(file.getYearMonth());
+
+            /* 対象の期間か */
+            if (DiaryCheckServiceImpl.matchesPeriod(fileYearMonth, year, yearMonth)) {
+
+                // 対象の場合
+
+                // 1 件足す
+                count++;
+
+            }
+
+        }
+
+        result = count;
+        return result;
+
+    }
+
+    /**
+     * 不備があるファイルの数を返す。
+     *
+     * @since 0.3.0
+     *
+     * @param issues
+     *               不備
+     *
+     * @return ファイル数
+     */
+    private static int countIssueFiles(final List<DiaryCheckIssueModel> issues) {
+
+        final Set<String> paths = new HashSet<>();
+
+        for (final DiaryCheckIssueModel issue : issues) {
+
+            paths.add(issue.getRelativePath());
+
+        }
+
+        final int result = paths.size();
+        return result;
+
+    }
+
+    /**
+     * 先頭の絞り込みに合わせたデータ行の数を返す。
+     *
+     * @since 0.3.0
+     *
+     * @param checked
+     *                  判定結果
+     * @param typed
+     *                  年・年月・種類で絞った不備
+     * @param year
+     *                  西暦
+     * @param yearMonth
+     *                  年月
+     * @param issueType
+     *                  不備の種類
+     *
+     * @return データ行の数
+     */
+    private static int countRecords(final DiaryCheckResultModel checked, final List<DiaryCheckIssueModel> typed,
+        final Integer year, final String yearMonth, final String issueType) {
+
+        final int result;
+
+        /* 種類の指定があるか */
+        if (!KmgString.isBlank(issueType)) {
+
+            // ある場合
+
+            // その種類の不備がある行を数える
+            result = DiaryCheckServiceImpl.countIssueRows(typed);
+            return result;
+
+        }
+
+        /* 年も年月も指定が無いか */
+        if ((year == null) && KmgString.isBlank(yearMonth)) {
+
+            // 指定が無い場合
+
+            // 全体の件数を返す
+            result = checked.getRecordCount();
+            return result;
+
+        }
+
+        int count = 0;
+
+        for (final DiaryCheckFileSummaryModel file : checked.getFiles()) {
+
+            /* 対象の期間か */
+            if (DiaryCheckServiceImpl.matchesPeriod(file.getYearMonth(), year, yearMonth)) {
+
+                // 対象の場合
+
+                // ファイルの件数を足す
+                count += file.getRecordCount();
+
+            }
+
+        }
+
+        result = count;
+        return result;
+
+    }
+
+    /**
+     * 不備がある行の数を返す。
+     *
+     * @since 0.3.0
+     *
+     * @param issues
+     *               不備
+     *
+     * @return 行の数
+     */
+    private static int countIssueRows(final List<DiaryCheckIssueModel> issues) {
+
+        final Set<String> rows = new HashSet<>();
+
+        for (final DiaryCheckIssueModel issue : issues) {
+
+            /* 行があるか */
+            if (issue.getRowNumber() > 0) {
+
+                // ある場合
+
+                // ファイルとシートと行で数える
+                rows.add(issue.getRelativePath() + '\t' + issue.getSheetName() + '\t' + issue.getRowNumber());
+
+            }
+
+        }
+
+        final int result = rows.size();
+        return result;
+
+    }
+
+    /**
+     * 年月を {@code yyyy-MM} の文字列にする。
+     *
+     * @since 0.3.0
+     *
+     * @param yearMonth
+     *                  年月
+     *
+     * @return 年月。無いときは空文字
+     */
+    private static String yearMonthText(final YearMonth yearMonth) {
+
+        final String result;
+
+        /* 年月が無いか */
+        if (yearMonth == null) {
+
+            // 無い場合
+
+            // 空文字を返す
+            result = "";
+            return result;
+
+        }
+
+        result = yearMonth.toString();
         return result;
 
     }
@@ -1034,6 +1384,8 @@ public class DiaryCheckServiceImpl implements DiaryCheckService {
      *                    年月
      * @param issueType
      *                    不備の種類
+     * @param keyword
+     *                    一覧の検索語
      * @param page
      *                    ページ（1 始まり）
      * @param pageSize
@@ -1043,7 +1395,7 @@ public class DiaryCheckServiceImpl implements DiaryCheckService {
      */
     @Override
     public synchronized DiaryCheckResponse check(final boolean refresh, final Integer year, final String yearMonth,
-        final String issueType, final Integer page, final Integer pageSize) {
+        final String issueType, final String keyword, final Integer page, final Integer pageSize) {
 
         final DiaryCheckResponse result;
         final Path               rootDir = this.properties.getRootDir();
@@ -1095,8 +1447,8 @@ public class DiaryCheckServiceImpl implements DiaryCheckService {
         }
 
         final String resolvedYearMonth = DiaryCheckServiceImpl.normalizeYearMonth(yearMonth);
-        result = DiaryCheckServiceImpl.toResponse(load.getFileCount(), load.isFromCache(), checked, year,
-            resolvedYearMonth, issueType, page, pageSize);
+        result = DiaryCheckServiceImpl.toResponse(load, checked, year, resolvedYearMonth, issueType, keyword, page,
+            pageSize);
 
         final long elapsedMillis = System.currentTimeMillis() - startMillis;
         DiaryCheckServiceImpl.LOGGER.info(

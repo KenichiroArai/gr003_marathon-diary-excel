@@ -99,7 +99,7 @@ java -jar target/gr003_marathon-diary-excel-0.3.0.jar
 | GET | `/api/diary/records/meta` | 一覧・分析の列定義、選べる年月、選択肢（「リスト」シート由来）、分析タイプを返す |
 | POST | `/api/diary/records/search` | 年月の範囲と条件で日記の行を検索し、ページ単位で返す（原本は書き換えない） |
 | POST | `/api/diary/analysis` | 検索条件に列と分析タイプを加えて集計し、グラフの種類と集計表を返す（原本は書き換えない） |
-| GET | `/api/diary/check` | 全期間の日記 Excel の不足と不整合を返す（`?refresh=true` で再読込。年・年月・種類の件数を返し、`year`・`yearMonth`・`issueType`・`page`・`pageSize` で絞り込みとページ。原本は書き換えない） |
+| GET | `/api/diary/check` | 全期間の日記 Excel の不足と不整合を返す（`?refresh=true` で再読込。年・年月・種類の件数を返し、`year`・`yearMonth`・`issueType` で絞る。種類の選択肢は今の年・年月にあるものだけ。`keyword` で一覧を検索し、`page`・`pageSize` でページ。原本は書き換えない） |
 
 揃えは原本への直接の書き込みのため、手順上のバックアップが必須です。判別のルール、基準ファイル（`baseline`）の決め方、応答の見方は kb003 の [docs/diary-format-spec.md](https://github.com/KenichiroArai/kb003_marathon-diary-excel_doc/blob/main/docs/diary-format-spec.md) を参照してください。
 

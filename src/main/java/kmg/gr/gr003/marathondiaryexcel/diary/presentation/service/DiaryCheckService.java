@@ -26,6 +26,8 @@ public interface DiaryCheckService {
      *                    年月。空ならすべて。年と両方あるときは年月を優先する
      * @param issueType
      *                    不備の種類。空ならすべて
+     * @param keyword
+     *                    一覧の検索語。空なら検索しない
      * @param page
      *                    ページ（1 始まり）。無いときは 1
      * @param pageSize
@@ -33,7 +35,7 @@ public interface DiaryCheckService {
      *
      * @return レスポンス
      */
-    DiaryCheckResponse check(boolean refresh, Integer year, String yearMonth, String issueType, Integer page,
-        Integer pageSize);
+    DiaryCheckResponse check(boolean refresh, Integer year, String yearMonth, String issueType, String keyword,
+        Integer page, Integer pageSize);
 
 }

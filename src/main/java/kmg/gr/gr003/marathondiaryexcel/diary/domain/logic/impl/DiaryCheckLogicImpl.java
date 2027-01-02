@@ -12,6 +12,7 @@ import org.springframework.stereotype.Component;
 import kmg.core.infrastructure.type.KmgString;
 import kmg.gr.gr003.marathondiaryexcel.diary.application.logic.DiaryCheckLogic;
 import kmg.gr.gr003.marathondiaryexcel.diary.application.model.DiaryCheckFileModel;
+import kmg.gr.gr003.marathondiaryexcel.diary.application.model.DiaryCheckFileSummaryModel;
 import kmg.gr.gr003.marathondiaryexcel.diary.application.model.DiaryCheckIssueModel;
 import kmg.gr.gr003.marathondiaryexcel.diary.application.model.DiaryCheckLoadModel;
 import kmg.gr.gr003.marathondiaryexcel.diary.application.model.DiaryCheckResultModel;
@@ -263,8 +264,97 @@ public class DiaryCheckLogicImpl implements DiaryCheckLogic {
 
         }
 
-        result = new DiaryCheckResultModel(records.size(), issues, errors);
+        final List<DiaryCheckFileSummaryModel> files = DiaryCheckLogicImpl.summarizeFiles(load, records);
+        result = new DiaryCheckResultModel(records.size(), files, issues, errors);
         return result;
+
+    }
+
+    /**
+     * ファイルごとのデータ行の数をまとめる。
+     *
+     * @since 0.3.0
+     *
+     * @param load
+     *                読み込み結果
+     * @param records
+     *                認識したデータ行
+     *
+     * @return ファイルごとの件数
+     */
+    private static List<DiaryCheckFileSummaryModel> summarizeFiles(final DiaryCheckLoadModel load,
+        final List<DiaryRecordModel> records) {
+
+        final Map<String, Integer>                   counts = new HashMap<>();
+        final List<DiaryCheckFileSummaryModel>       result = new ArrayList<>();
+
+        for (final DiaryRecordModel record : records) {
+
+            DiaryCheckLogicImpl.addCount(counts, record.getRelativePath());
+
+        }
+
+        for (final DiaryCheckFileModel file : load.getFiles()) {
+
+            final String  yearMonth = DiaryCheckLogicImpl.resolveYearMonth(file, file.getRelativePath());
+            final Integer counted   = counts.get(file.getRelativePath());
+            final int     recordCount;
+
+            /* このファイルのデータ行があるか */
+            if (counted == null) {
+
+                // 無い場合
+
+                // 0 件にする
+                recordCount = 0;
+
+            } else {
+
+                // ある場合
+
+                // 数えた件数を使う
+                recordCount = counted.intValue();
+
+            }
+
+            result.add(new DiaryCheckFileSummaryModel(file.getRelativePath(), yearMonth, recordCount));
+
+        }
+
+        return result;
+
+    }
+
+    /**
+     * 件数を 1 足す。
+     *
+     * @since 0.3.0
+     *
+     * @param counts
+     *               件数
+     * @param key
+     *               キー
+     */
+    private static void addCount(final Map<String, Integer> counts, final String key) {
+
+        final Integer current = counts.get(key);
+
+        /* まだ無いか */
+        if (current == null) {
+
+            // 無い場合
+
+            // 1 件にする
+            counts.put(key, Integer.valueOf(1));
+
+        } else {
+
+            // ある場合
+
+            // 1 足す
+            counts.put(key, Integer.valueOf(current.intValue() + 1));
+
+        }
 
     }
 
